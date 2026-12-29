@@ -39,4 +39,18 @@ public static class StudentWeekAccessHelper
         return weekPlanId is not null
             && await HasWeekPlanAccessAsync(db, studentId, weekPlanId.Value);
     }
+
+    public static async Task<bool> HasAssignmentAccessAsync(
+        ApplicationDbContext db,
+        Guid studentId,
+        Guid assignmentId)
+    {
+        var weekPlanId = await db.Assignments
+            .Where(a => a.Id == assignmentId)
+            .Select(a => (Guid?)a.WeekPlanId)
+            .FirstOrDefaultAsync();
+
+        return weekPlanId is not null
+            && await HasWeekPlanAccessAsync(db, studentId, weekPlanId.Value);
+    }
 }

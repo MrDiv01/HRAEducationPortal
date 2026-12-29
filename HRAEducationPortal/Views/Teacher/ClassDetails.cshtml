@@ -3,6 +3,7 @@
     var classId = (Guid)ViewBag.ClassId;
     var weeks = (List<WeekPlan>)ViewBag.Weeks;
     var subsByDay = (Dictionary<Guid, List<StudentTaskSubmission>>)ViewBag.SubmissionsByDay;
+    var assignmentSubs = (Dictionary<Guid, List<AssignmentTaskSubmission>>)ViewBag.SubmissionsByAssignment;
     ViewData["Title"] = classRoom.Name;
 }
 
@@ -26,15 +27,21 @@
                     <button type="button" class="tree-week-btn" data-week-toggle aria-expanded="false">
                         <span class="tree-chevron">▶</span>
                         <span class="tree-week-title">@week.Name</span>
-                        <span class="tree-count">@week.DayModules.Count @L["Days"]</span>
+                        <span class="tree-count">@week.DayModules.Count @L["Days"] · @week.Assignments.Count @L["Assignments"]</span>
                     </button>
                     <div class="tree-week-panel">
-                        @if (!week.DayModules.Any())
+                        @if (!week.DayModules.Any() && !week.Assignments.Any())
                         {
                             <p class="p-3 text-secondary small mb-0">@L["NoDaysInWeek"]</p>
                         }
                         else
                         {
+                            @if (!week.DayModules.Any())
+                            {
+                                <p class="px-3 pt-2 text-secondary small mb-0">@L["NoDaysInWeek"]</p>
+                            }
+                            else
+                            {
                             @foreach (var day in week.DayModules.OrderBy(d => d.Name))
                             {
                                 subsByDay.TryGetValue(day.Id, out var daySubs);
@@ -67,6 +74,10 @@
                                             <div class="d-flex flex-wrap gap-2 mb-2">
                                                 <a class="btn btn-sm btn-outline-light" href="@day.ModulePdfPath" target="_blank" rel="noopener">@L["OpenModulePdf"]</a>
                                                 <a class="btn btn-sm btn-outline-info" asp-action="EditDayModule" asp-route-id="@day.Id">@L["EditDayModule"]</a>
+                                                <form asp-action="DeleteDayModule" method="post" class="d-inline" onsubmit="return confirm(@System.Text.Json.JsonSerializer.Serialize(L["ConfirmDeleteDayModule"].Value));">
+                                                    <input type="hidden" name="id" value="@day.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                                                </form>
                                             </div>
 
                                             @{
@@ -135,6 +146,105 @@
                                     </div>
                                 </div>
                             }
+                            }
+
+                            <div class="assignment-section">
+                                <h6 class="assignment-section-title">@L["AssignmentSection"]</h6>
+                                @if (!week.Assignments.Any())
+                                {
+                                    <p class="px-2 text-secondary small mb-2">@L["NoAssignmentsInTerm"]</p>
+                                }
+                                else
+                                {
+                                    @foreach (var assignment in week.Assignments.OrderBy(a => a.Header))
+                                    {
+                                        assignmentSubs.TryGetValue(assignment.Id, out var currentAssignmentSubs);
+                                        currentAssignmentSubs ??= [];
+                                        <div class="tree-day tree-assignment" id="assignment-@assignment.Id">
+                                            <button type="button" class="tree-day-btn" data-assignment-toggle aria-expanded="false">
+                                                <span class="tree-chevron">▶</span>
+                                                <span class="tree-day-title">@assignment.Header</span>
+                                                @if (assignment.DeadlineUtc.HasValue)
+                                                {
+                                                    <span class="day-badge deadline">@L["TaskDeadline"]: @TaskDeadlineHelper.FormatDeadlineLocal(assignment.DeadlineUtc.Value)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="day-badge">@L["TaskNoDeadline"]</span>
+                                                }
+                                                @if (currentAssignmentSubs.Count > 0)
+                                                {
+                                                    <span class="day-badge">@currentAssignmentSubs.Count @L["SubmissionsCount"]</span>
+                                                }
+                                            </button>
+                                            <div class="tree-day-panel">
+                                                <div class="day-panel">
+                                                    <p class="mb-2">@assignment.Description</p>
+                                                    <div class="d-flex flex-wrap gap-2 mb-2">
+                                                        @if (!string.IsNullOrWhiteSpace(assignment.PdfPath))
+                                                        {
+                                                            <a class="btn btn-sm btn-outline-light" href="@assignment.PdfPath" target="_blank" rel="noopener">@L["OpenAssignmentPdf"]</a>
+                                                        }
+                                                        <a class="btn btn-sm btn-outline-info" asp-action="EditAssignment" asp-route-id="@assignment.Id">@L["EditAssignment"]</a>
+                                                    </div>
+                                                    @{
+                                                        var assignmentVideoUrl = VideoEmbedHelper.NormalizeYouTubeEmbedUrl(assignment.YouTubeEmbedLink);
+                                                    }
+                                                    @if (!string.IsNullOrWhiteSpace(assignmentVideoUrl))
+                                                    {
+                                                        <div class="module-video ratio ratio-16x9 mt-2">
+                                                            <iframe src="@assignmentVideoUrl" title="@assignment.Header" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                                        </div>
+                                                    }
+
+                                                    @if (currentAssignmentSubs.Any())
+                                                    {
+                                                        <h6 class="mt-3 mb-2">@L["StudentTasks"]</h6>
+                                                        @foreach (var s in currentAssignmentSubs)
+                                                        {
+                                                            var isLate = TaskDeadlineHelper.IsLateSubmission(assignment, s.SubmittedAtUtc);
+                                                            <div class="teacher-grade-box @(isLate ? "is-late-submission" : "")">
+                                                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                                                    <div class="fw-semibold">@s.Student?.FullName</div>
+                                                                    @if (isLate)
+                                                                    {
+                                                                        <span class="late-badge">@L["LateSubmissionShort"]</span>
+                                                                    }
+                                                                </div>
+                                                                <div class="small text-secondary mb-2">@s.Files.Count @L["PdfsUploaded"] — @s.SubmittedAtUtc.ToLocalTime().ToString("g")</div>
+                                                                @if (isLate)
+                                                                {
+                                                                    <p class="late-submission-note mb-2">@L["LateSubmission"]</p>
+                                                                }
+                                                                @foreach (var f in s.Files)
+                                                                {
+                                                                    <div><a href="@f.FilePath" target="_blank" rel="noopener">@f.FileName</a></div>
+                                                                }
+                                                                <form asp-action="GradeAssignmentSubmission" method="post" class="row g-2 mt-2 grades-inline-form">
+                                                                    <input type="hidden" name="SubmissionId" value="@s.Id" />
+                                                                    <div class="col-12 col-sm-2">
+                                                                        <input name="Score" class="form-control form-control-sm" type="number" min="0" max="100" value="@(s.Grade?.Score ?? 0)" placeholder="@L["Score"]" />
+                                                                    </div>
+                                                                    <div class="col-12 col-sm-7">
+                                                                        <input name="Feedback" class="form-control form-control-sm" value="@s.Grade?.Feedback" placeholder="@L["Feedback"]" />
+                                                                    </div>
+                                                                    <div class="col-12 col-sm-3">
+                                                                        <button type="submit" class="btn btn-primary btn-sm w-100">@L["SaveGrade"]</button>
+                                                                    </div>
+                                                                </form>
+                                                            </div>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="text-secondary small mt-3 mb-0">@L["NoSubmissionsYet"]</p>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
                         }
                     </div>
                 </div>

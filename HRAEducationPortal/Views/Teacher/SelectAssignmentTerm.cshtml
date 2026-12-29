@@ -1,0 +1,50 @@
+@model AttachAssignmentViewModel
+@{
+    ViewData["Title"] = L["SelectTerm"];
+    var weeks = (List<WeekPlan>)ViewBag.Weeks;
+    var draft = (PendingAssignmentDraft)ViewBag.Draft;
+}
+
+<section class="student-section">
+    <h1 class="student-section-title">@L["SelectTerm"]</h1>
+    <p class="text-secondary mb-3">@L["SelectTermHint"]</p>
+
+    <div class="student-stat-card mb-3">
+        <div class="fw-semibold">@draft.Header</div>
+        <p class="text-secondary small mb-2">@draft.Description</p>
+        @if (draft.DeadlineUtc.HasValue)
+        {
+            <span class="day-badge deadline">@L["TaskDeadline"]: @TaskDeadlineHelper.FormatDeadlineLocal(draft.DeadlineUtc.Value)</span>
+        }
+        else
+        {
+            <span class="day-badge">@L["TaskNoDeadline"]</span>
+        }
+    </div>
+
+    <div class="student-stat-card portal-form-card">
+        @if (!weeks.Any())
+        {
+            <p class="mb-2">@L["NoWeeksYet"] <a asp-action="CreateWeek">@L["CreateFirstWeek"]</a></p>
+            <a class="btn btn-outline-light" asp-action="CreateManage">@L["Back"]</a>
+        }
+        else
+        {
+            <form asp-action="AttachAssignment" method="post">
+                <div asp-validation-summary="All" class="text-warning mb-2"></div>
+                <div class="mb-2">
+                    <label asp-for="WeekId" class="form-label">@L["SelectTerm"]</label>
+                    <select asp-for="WeekId" class="form-select">
+                        <option value="">@L["SelectTerm"]</option>
+                        @foreach (var w in weeks)
+                        {
+                            <option value="@w.Id">@(w.ClassRoom?.Name) — @w.Name</option>
+                        }
+                    </select>
+                </div>
+                <button class="btn btn-primary mt-2">@L["AddAssignmentToTerm"]</button>
+                <a class="btn btn-outline-light mt-2 ms-2" asp-action="CreateAssignment">@L["Back"]</a>
+            </form>
+        }
+    </div>
+</section>

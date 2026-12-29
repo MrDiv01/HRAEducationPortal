@@ -3,6 +3,7 @@
     var classId = (Guid)ViewBag.ClassId;
     var weeks = (List<WeekPlan>)ViewBag.Weeks;
     var latestByDay = (Dictionary<Guid, StudentTaskSubmission>)ViewBag.LatestSubmissionByDay;
+    var latestByAssignment = (Dictionary<Guid, AssignmentTaskSubmission>)ViewBag.LatestSubmissionByAssignment;
     var watchedSet = (HashSet<Guid>)ViewBag.WatchedDayIds;
     ViewData["Title"] = $"{classRoom.Name} — {L["Lessons"]}";
 }
@@ -41,16 +42,22 @@
                     <button type="button" class="tree-week-btn" data-week-toggle aria-expanded="false">
                         <span class="tree-chevron" aria-hidden="true">▶</span>
                         <span class="tree-week-title">@week.Name</span>
-                        <span class="tree-count">@week.DayModules.Count @L["Days"]</span>
+                        <span class="tree-count">@week.DayModules.Count @L["Days"] · @week.Assignments.Count @L["Assignments"]</span>
                     </button>
 
                     <div class="tree-week-panel">
-                        @if (!week.DayModules.Any())
+                        @if (!week.DayModules.Any() && !week.Assignments.Any())
                         {
                             <div class="p-3 text-secondary small">@L["NoDaysInWeek"]</div>
                         }
                         else
                         {
+                            @if (!week.DayModules.Any())
+                            {
+                                <div class="px-3 pt-2 text-secondary small">@L["NoDaysInWeek"]</div>
+                            }
+                            else
+                            {
                             @foreach (var day in week.DayModules.OrderBy(d => d.Name))
                             {
                                 latestByDay.TryGetValue(day.Id, out var latestSubmission);
@@ -167,6 +174,109 @@
                                     </div>
                                 </div>
                             }
+                            }
+
+                            <div class="assignment-section">
+                                <h6 class="assignment-section-title">@L["AssignmentSection"]</h6>
+                                @if (!week.Assignments.Any())
+                                {
+                                    <p class="px-2 text-secondary small mb-2">@L["NoAssignmentsInTerm"]</p>
+                                }
+                                else
+                                {
+                                    @foreach (var assignment in week.Assignments.OrderBy(a => a.Header))
+                                    {
+                                        latestByAssignment.TryGetValue(assignment.Id, out var latestAssignmentSubmission);
+                                        <div class="tree-day tree-assignment" id="assignment-@assignment.Id">
+                                            <button type="button" class="tree-day-btn" data-assignment-toggle aria-expanded="false">
+                                                <span class="tree-chevron" aria-hidden="true">▶</span>
+                                                <span class="tree-day-title">@assignment.Header</span>
+                                                @if (assignment.DeadlineUtc.HasValue)
+                                                {
+                                                    <span class="day-badge deadline">@L["TaskDeadline"]: @TaskDeadlineHelper.FormatDeadlineLocal(assignment.DeadlineUtc.Value)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="day-badge">@L["TaskNoDeadline"]</span>
+                                                }
+                                                @if (latestAssignmentSubmission?.Grade is not null)
+                                                {
+                                                    <span class="grade-pill done">@latestAssignmentSubmission.Grade.Score/100</span>
+                                                }
+                                            </button>
+                                            <div class="tree-day-panel">
+                                                <div class="day-panel">
+                                                    <p class="mb-2">@assignment.Description</p>
+                                                    @if (!string.IsNullOrWhiteSpace(assignment.PdfPath))
+                                                    {
+                                                        <div class="mb-2">
+                                                            <a class="btn btn-sm btn-outline-light" href="@assignment.PdfPath" target="_blank" rel="noopener">@L["OpenAssignmentPdf"]</a>
+                                                        </div>
+                                                    }
+                                                    @{
+                                                        var assignmentVideoUrl = VideoEmbedHelper.NormalizeYouTubeEmbedUrl(assignment.YouTubeEmbedLink);
+                                                    }
+                                                    @if (!string.IsNullOrWhiteSpace(assignmentVideoUrl))
+                                                    {
+                                                        <div class="module-video ratio ratio-16x9">
+                                                            <iframe src="@assignmentVideoUrl" title="@assignment.Header" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                                        </div>
+                                                    }
+
+                                                    <div class="task-upload-zone">
+                                                        <h6>@L["UploadTask"]</h6>
+                                                        <p class="form-text mb-2">@L["UploadAssignmentTaskHint"]</p>
+                                                        <form asp-action="SubmitAssignmentTask" method="post" enctype="multipart/form-data">
+                                                            <input type="hidden" name="ClassId" value="@classId" />
+                                                            <input type="hidden" name="WeekId" value="@week.Id" />
+                                                            <input type="hidden" name="AssignmentId" value="@assignment.Id" />
+                                                            <div class="mb-2">
+                                                                <input type="file" name="PdfFiles" class="form-control" accept=".pdf,application/pdf" multiple required />
+                                                            </div>
+                                                            <button type="submit" class="btn btn-primary btn-sm">@L["Submit"]</button>
+                                                        </form>
+                                                        @if (latestAssignmentSubmission is not null && latestAssignmentSubmission.Files.Any())
+                                                        {
+                                                            var submissionLate = TaskDeadlineHelper.IsLateSubmission(assignment, latestAssignmentSubmission.SubmittedAtUtc);
+                                                            <div class="submitted-files @(submissionLate ? "is-late-submission" : "")">
+                                                                @if (submissionLate)
+                                                                {
+                                                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                                        <span class="late-badge">@L["LateSubmissionShort"]</span>
+                                                                    </div>
+                                                                    <p class="late-submission-note mb-2">@L["LateSubmission"]</p>
+                                                                }
+                                                                <strong>@L["LastUploads"]</strong>
+                                                                <div class="small text-secondary">@latestAssignmentSubmission.SubmittedAtUtc.ToLocalTime().ToString("g")</div>
+                                                                <ul class="list-unstyled mb-0 mt-1">
+                                                                    @foreach (var f in latestAssignmentSubmission.Files)
+                                                                    {
+                                                                        <li><a href="@f.FilePath" target="_blank" rel="noopener">@f.FileName</a></li>
+                                                                    }
+                                                                </ul>
+                                                                @if (latestAssignmentSubmission.Grade is not null)
+                                                                {
+                                                                    <p class="mb-0 mt-2">
+                                                                        <span class="grade-pill done">@L["Score"]: @latestAssignmentSubmission.Grade.Score/100</span>
+                                                                        @if (!string.IsNullOrWhiteSpace(latestAssignmentSubmission.Grade.Feedback))
+                                                                        {
+                                                                            <span class="text-secondary ms-2">@latestAssignmentSubmission.Grade.Feedback</span>
+                                                                        }
+                                                                    </p>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <p class="mb-0 mt-2"><span class="grade-pill">@L["WaitingGrade"]</span></p>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
                         }
                     </div>
                 </div>

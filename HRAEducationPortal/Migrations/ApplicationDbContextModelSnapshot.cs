@@ -93,6 +93,128 @@ namespace HRAEducationPortal.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("HRAEducationPortal.Models.Assignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeadlineUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Header")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("PdfPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("WeekPlanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("YouTubeEmbedLink")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WeekPlanId");
+
+                    b.ToTable("Assignments");
+                });
+
+            modelBuilder.Entity("HRAEducationPortal.Models.AssignmentGrade", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentTaskSubmissionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Feedback")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("GradedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentTaskSubmissionId")
+                        .IsUnique();
+
+                    b.ToTable("AssignmentGrades");
+                });
+
+            modelBuilder.Entity("HRAEducationPortal.Models.AssignmentSubmissionFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentTaskSubmissionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentTaskSubmissionId");
+
+                    b.ToTable("AssignmentSubmissionFiles");
+                });
+
+            modelBuilder.Entity("HRAEducationPortal.Models.AssignmentTaskSubmission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("SubmittedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("WeekId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId");
+
+                    b.HasIndex("ClassId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("WeekId");
+
+                    b.ToTable("AssignmentTaskSubmissions");
+                });
+
             modelBuilder.Entity("HRAEducationPortal.Models.ClassEnrollment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -464,6 +586,74 @@ namespace HRAEducationPortal.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("HRAEducationPortal.Models.Assignment", b =>
+                {
+                    b.HasOne("HRAEducationPortal.Models.WeekPlan", "WeekPlan")
+                        .WithMany("Assignments")
+                        .HasForeignKey("WeekPlanId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("WeekPlan");
+                });
+
+            modelBuilder.Entity("HRAEducationPortal.Models.AssignmentGrade", b =>
+                {
+                    b.HasOne("HRAEducationPortal.Models.AssignmentTaskSubmission", "AssignmentTaskSubmission")
+                        .WithOne("Grade")
+                        .HasForeignKey("HRAEducationPortal.Models.AssignmentGrade", "AssignmentTaskSubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssignmentTaskSubmission");
+                });
+
+            modelBuilder.Entity("HRAEducationPortal.Models.AssignmentSubmissionFile", b =>
+                {
+                    b.HasOne("HRAEducationPortal.Models.AssignmentTaskSubmission", "AssignmentTaskSubmission")
+                        .WithMany("Files")
+                        .HasForeignKey("AssignmentTaskSubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssignmentTaskSubmission");
+                });
+
+            modelBuilder.Entity("HRAEducationPortal.Models.AssignmentTaskSubmission", b =>
+                {
+                    b.HasOne("HRAEducationPortal.Models.Assignment", "Assignment")
+                        .WithMany("TaskSubmissions")
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("HRAEducationPortal.Models.ClassRoom", "ClassRoom")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("HRAEducationPortal.Models.AppUser", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("HRAEducationPortal.Models.WeekPlan", "WeekPlan")
+                        .WithMany()
+                        .HasForeignKey("WeekId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Assignment");
+
+                    b.Navigation("ClassRoom");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("WeekPlan");
+                });
+
             modelBuilder.Entity("HRAEducationPortal.Models.ClassEnrollment", b =>
                 {
                     b.HasOne("HRAEducationPortal.Models.ClassRoom", "ClassRoom")
@@ -675,6 +865,18 @@ namespace HRAEducationPortal.Migrations
                     b.Navigation("WeekPlans");
                 });
 
+            modelBuilder.Entity("HRAEducationPortal.Models.Assignment", b =>
+                {
+                    b.Navigation("TaskSubmissions");
+                });
+
+            modelBuilder.Entity("HRAEducationPortal.Models.AssignmentTaskSubmission", b =>
+                {
+                    b.Navigation("Files");
+
+                    b.Navigation("Grade");
+                });
+
             modelBuilder.Entity("HRAEducationPortal.Models.DayModule", b =>
                 {
                     b.Navigation("TaskSubmissions");
@@ -689,6 +891,8 @@ namespace HRAEducationPortal.Migrations
 
             modelBuilder.Entity("HRAEducationPortal.Models.WeekPlan", b =>
                 {
+                    b.Navigation("Assignments");
+
                     b.Navigation("DayModules");
                 });
 #pragma warning restore 612, 618

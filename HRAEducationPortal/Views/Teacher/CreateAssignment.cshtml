@@ -1,0 +1,42 @@
+@model CreateAssignmentViewModel
+@{
+    ViewData["Title"] = L["CreateAssignment"];
+}
+
+<section class="student-section">
+    <h1 class="student-section-title">@L["CreateAssignment"]</h1>
+    <p class="text-secondary mb-3">@L["CreateAssignmentHint"]</p>
+
+    <div class="student-stat-card portal-form-card">
+        <form asp-action="CreateAssignment" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-warning mb-2"></div>
+
+            <div class="mb-2">
+                <label asp-for="Header" class="form-label">@L["AssignmentHeader"]</label>
+                <input asp-for="Header" class="form-control" placeholder="@L["AssignmentHeader"]" />
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Description" class="form-label">@L["AssignmentDescription"]</label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="@L["AssignmentDescription"]"></textarea>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="PdfFile" class="form-label">@L["AssignmentPdf"]</label>
+                <input asp-for="PdfFile" type="file" accept=".pdf,application/pdf" class="form-control" />
+                <div class="form-text">@L["OptionalFieldHint"]</div>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="YouTubeEmbedLink" class="form-label">@L["YouTubeEmbed"]</label>
+                <input asp-for="YouTubeEmbedLink" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+                <div class="form-text">@L["OptionalFieldHint"]</div>
+            </div>
+
+            <partial name="_TaskDeadlineFields" />
+
+            <button class="btn btn-primary mt-2">@L["ContinueToTerms"]</button>
+            <a class="btn btn-outline-light mt-2 ms-2" asp-action="CreateManage">@L["Back"]</a>
+        </form>
+    </div>
+</section>

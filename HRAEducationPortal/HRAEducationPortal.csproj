@@ -23,10 +23,5 @@
     <Folder Include="Migrations\" />
   </ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Update="Resources\*.resx">
-      <Generator></Generator>
-    </EmbeddedResource>
-  </ItemGroup>
 
 </Project>

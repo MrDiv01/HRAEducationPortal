@@ -1,0 +1,65 @@
+@model EditAssignmentViewModel
+@{
+    ViewData["Title"] = L["EditAssignment"];
+}
+
+<section class="student-section">
+    <h1 class="student-section-title">@L["EditAssignment"]</h1>
+    <div class="student-stat-card portal-form-card">
+        <form asp-action="EditAssignment" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ClassId" />
+            <input type="hidden" asp-for="WeekId" />
+            <input type="hidden" asp-for="CurrentPdfPath" />
+            <div asp-validation-summary="All" class="text-warning mb-2"></div>
+
+            <div class="mb-2">
+                <label asp-for="Header" class="form-label">@L["AssignmentHeader"]</label>
+                <input asp-for="Header" class="form-control" />
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Description" class="form-label">@L["AssignmentDescription"]</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">@L["AssignmentPdf"]</label>
+                @if (!string.IsNullOrWhiteSpace(Model.CurrentPdfPath))
+                {
+                    <div class="mb-2">
+                        <a class="btn btn-sm btn-outline-light" href="@Model.CurrentPdfPath" target="_blank" rel="noopener">@L["OpenAssignmentPdf"]</a>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input asp-for="RemovePdf" class="form-check-input" />
+                        <label asp-for="RemovePdf" class="form-check-label">@L["RemovePdf"]</label>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-secondary small mb-2">@L["NoPdf"]</p>
+                }
+                <input asp-for="PdfFile" type="file" accept=".pdf,application/pdf" class="form-control" />
+                <div class="form-text">@L["ReplaceModulePdfHint"]</div>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="YouTubeEmbedLink" class="form-label">@L["UpdateVideoLink"]</label>
+                <input asp-for="YouTubeEmbedLink" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+                <div class="form-text">@L["UpdateVideoLinkHint"]</div>
+            </div>
+
+            <partial name="_TaskDeadlineFields" view-data='new ViewDataDictionary(ViewData) { { "HasDeadline", Model.HasDeadline }, { "DeadlineAt", Model.DeadlineAt } }' />
+
+            <button type="submit" class="btn btn-primary mt-2">@L["Save"]</button>
+            @if (Model.ClassId != Guid.Empty)
+            {
+                <a class="btn btn-outline-light mt-2 ms-2" asp-action="ClassDetails" asp-route-id="@Model.ClassId">@L["Back"]</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-light mt-2 ms-2" asp-action="CreateManage">@L["Back"]</a>
+            }
+        </form>
+    </div>
+</section>

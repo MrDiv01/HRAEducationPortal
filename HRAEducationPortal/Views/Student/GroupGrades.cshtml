@@ -1,7 +1,7 @@
 @{
     var classRoom = (ClassRoom)ViewBag.ClassRoom;
     var groupAverage = ViewBag.GroupAverage as double?;
-    var submissions = (List<StudentTaskSubmission>)ViewBag.MySubmissions;
+    var submissions = (List<GradeListItem>)ViewBag.GradeItems;
     ViewData["Title"] = $"{classRoom.Name} — {L["YourGrades"]}";
 }
 
@@ -33,30 +33,28 @@
         <ul class="grades-list mb-0">
             @foreach (var s in submissions)
             {
-                var dayModule = s.DayModule;
-                var isLate = dayModule is not null && TaskDeadlineHelper.IsLateSubmission(dayModule, s.SubmittedAtUtc);
-                <li class="grades-list-item @(isLate ? "is-late-submission" : "")">
+                <li class="grades-list-item @(s.IsLate ? "is-late-submission" : "")">
                     <div class="grades-list-main">
-                        <span class="fw-semibold">@(s.DayModule?.Name ?? L["ModulePdf"].Value)</span>
-                        @if (isLate)
+                        <span class="fw-semibold">@(string.IsNullOrWhiteSpace(s.Title) ? L["ModulePdf"].Value : s.Title)</span>
+                        @if (s.IsLate)
                         {
                             <span class="late-badge">@L["LateSubmissionShort"]</span>
                         }
-                        @if (s.Grade is null)
+                        @if (s.Score is null)
                         {
                             <span class="grade-pill">@L["Pending"]</span>
                         }
                         else
                         {
-                            <span class="grade-pill done">@s.Grade.Score / 100</span>
+                            <span class="grade-pill done">@s.Score / 100</span>
                         }
                     </div>
-                    @if (s.Grade is not null && !string.IsNullOrWhiteSpace(s.Grade.Feedback))
+                    @if (s.Score is not null && !string.IsNullOrWhiteSpace(s.Feedback))
                     {
-                        <p class="text-secondary small mb-0 mt-1">@s.Grade.Feedback</p>
+                        <p class="text-secondary small mb-0 mt-1">@s.Feedback</p>
                     }
                     <div class="text-secondary small mt-1">@s.SubmittedAtUtc.ToLocalTime().ToString("g")</div>
-                    @if (isLate)
+                    @if (s.IsLate)
                     {
                         <p class="late-submission-note mb-0 mt-1">@L["LateSubmission"]</p>
                     }

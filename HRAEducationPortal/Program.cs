@@ -1,6 +1,7 @@
 using HRAEducationPortal.Data;
 using HRAEducationPortal.Models;
 using HRAEducationPortal.Resources;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
@@ -15,7 +16,7 @@ public class Program
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("DefaultConnection tapilmadi. appsettings.json faylinda ConnectionStrings bolmesini yoxlayin.");
 
-        builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+        builder.Services.AddLocalization();
         builder.Services
             .AddControllersWithViews()
             .AddViewLocalization()
@@ -45,7 +46,16 @@ public class Program
             options.AccessDeniedPath = "/Account/AccessDenied";
         });
 
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+
         var app = builder.Build();
+
+        app.UseForwardedHeaders();
 
         if (!app.Environment.IsDevelopment())
         {
@@ -71,6 +81,7 @@ public class Program
                 await db.Database.MigrateAsync();
                 await EnsureTaskDeadlineColumnAsync(db);
                 await EnsureStudentWeekPlanAccessTableAsync(db);
+                await EnsureAssignmentTablesAsync(db);
             }
             catch (InvalidOperationException ex) when (
                 ex.Message.Contains("No migrations were found", StringComparison.OrdinalIgnoreCase) ||
@@ -130,6 +141,80 @@ public class Program
             BEGIN
                 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
                 VALUES (N'20260628150000_StudentWeekPlanAccess', N'10.0.0');
+            END
+            """);
+    }
+
+    private static async Task EnsureAssignmentTablesAsync(ApplicationDbContext db)
+    {
+        await db.Database.ExecuteSqlRawAsync("""
+            IF OBJECT_ID(N'Assignments', N'U') IS NULL
+            BEGIN
+                CREATE TABLE [Assignments] (
+                    [Id] uniqueidentifier NOT NULL,
+                    [WeekPlanId] uniqueidentifier NOT NULL,
+                    [Header] nvarchar(160) NOT NULL,
+                    [Description] nvarchar(4000) NOT NULL,
+                    [PdfPath] nvarchar(max) NULL,
+                    [YouTubeEmbedLink] nvarchar(max) NULL,
+                    [DeadlineUtc] datetime2 NULL,
+                    [CreatedAtUtc] datetime2 NOT NULL,
+                    CONSTRAINT [PK_Assignments] PRIMARY KEY ([Id]),
+                    CONSTRAINT [FK_Assignments_WeekPlans_WeekPlanId] FOREIGN KEY ([WeekPlanId]) REFERENCES [WeekPlans] ([Id])
+                );
+                CREATE INDEX [IX_Assignments_WeekPlanId] ON [Assignments] ([WeekPlanId]);
+            END
+            IF OBJECT_ID(N'AssignmentTaskSubmissions', N'U') IS NULL
+            BEGIN
+                CREATE TABLE [AssignmentTaskSubmissions] (
+                    [Id] uniqueidentifier NOT NULL,
+                    [StudentId] uniqueidentifier NOT NULL,
+                    [ClassId] uniqueidentifier NOT NULL,
+                    [WeekId] uniqueidentifier NOT NULL,
+                    [AssignmentId] uniqueidentifier NOT NULL,
+                    [SubmittedAtUtc] datetime2 NOT NULL,
+                    CONSTRAINT [PK_AssignmentTaskSubmissions] PRIMARY KEY ([Id]),
+                    CONSTRAINT [FK_AssignmentTaskSubmissions_AspNetUsers_StudentId] FOREIGN KEY ([StudentId]) REFERENCES [AspNetUsers] ([Id]),
+                    CONSTRAINT [FK_AssignmentTaskSubmissions_ClassRooms_ClassId] FOREIGN KEY ([ClassId]) REFERENCES [ClassRooms] ([Id]),
+                    CONSTRAINT [FK_AssignmentTaskSubmissions_WeekPlans_WeekId] FOREIGN KEY ([WeekId]) REFERENCES [WeekPlans] ([Id]),
+                    CONSTRAINT [FK_AssignmentTaskSubmissions_Assignments_AssignmentId] FOREIGN KEY ([AssignmentId]) REFERENCES [Assignments] ([Id])
+                );
+                CREATE INDEX [IX_AssignmentTaskSubmissions_StudentId] ON [AssignmentTaskSubmissions] ([StudentId]);
+                CREATE INDEX [IX_AssignmentTaskSubmissions_ClassId] ON [AssignmentTaskSubmissions] ([ClassId]);
+                CREATE INDEX [IX_AssignmentTaskSubmissions_WeekId] ON [AssignmentTaskSubmissions] ([WeekId]);
+                CREATE INDEX [IX_AssignmentTaskSubmissions_AssignmentId] ON [AssignmentTaskSubmissions] ([AssignmentId]);
+            END
+            IF OBJECT_ID(N'AssignmentSubmissionFiles', N'U') IS NULL
+            BEGIN
+                CREATE TABLE [AssignmentSubmissionFiles] (
+                    [Id] uniqueidentifier NOT NULL,
+                    [AssignmentTaskSubmissionId] uniqueidentifier NOT NULL,
+                    [FileName] nvarchar(max) NOT NULL,
+                    [FilePath] nvarchar(max) NOT NULL,
+                    CONSTRAINT [PK_AssignmentSubmissionFiles] PRIMARY KEY ([Id]),
+                    CONSTRAINT [FK_AssignmentSubmissionFiles_AssignmentTaskSubmissions_AssignmentTaskSubmissionId] FOREIGN KEY ([AssignmentTaskSubmissionId]) REFERENCES [AssignmentTaskSubmissions] ([Id]) ON DELETE CASCADE
+                );
+                CREATE INDEX [IX_AssignmentSubmissionFiles_AssignmentTaskSubmissionId] ON [AssignmentSubmissionFiles] ([AssignmentTaskSubmissionId]);
+            END
+            IF OBJECT_ID(N'AssignmentGrades', N'U') IS NULL
+            BEGIN
+                CREATE TABLE [AssignmentGrades] (
+                    [Id] uniqueidentifier NOT NULL,
+                    [AssignmentTaskSubmissionId] uniqueidentifier NOT NULL,
+                    [Score] int NOT NULL,
+                    [Feedback] nvarchar(max) NULL,
+                    [GradedAtUtc] datetime2 NOT NULL,
+                    CONSTRAINT [PK_AssignmentGrades] PRIMARY KEY ([Id]),
+                    CONSTRAINT [FK_AssignmentGrades_AssignmentTaskSubmissions_AssignmentTaskSubmissionId] FOREIGN KEY ([AssignmentTaskSubmissionId]) REFERENCES [AssignmentTaskSubmissions] ([Id]) ON DELETE CASCADE
+                );
+                CREATE UNIQUE INDEX [IX_AssignmentGrades_AssignmentTaskSubmissionId] ON [AssignmentGrades] ([AssignmentTaskSubmissionId]);
+            END
+            IF NOT EXISTS (
+                SELECT 1 FROM [__EFMigrationsHistory]
+                WHERE [MigrationId] = N'20261229100000_AssignmentSection')
+            BEGIN
+                INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+                VALUES (N'20261229100000_AssignmentSection', N'10.0.0');
             END
             """);
     }

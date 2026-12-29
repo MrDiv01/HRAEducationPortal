@@ -46,36 +46,49 @@
         });
     });
 
-    document.querySelectorAll("[data-day-toggle]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const day = btn.closest(".tree-day");
-            const week = btn.closest(".tree-week");
-            if (!day || !week) return;
-            const wasOpen = day.classList.contains("is-open");
-            week.querySelectorAll(".tree-day.is-open").forEach((d) => {
-                d.classList.remove("is-open");
-                d.querySelector("[data-day-toggle]")?.setAttribute("aria-expanded", "false");
+    const bindItemToggle = (selector, toggleAttr) => {
+        document.querySelectorAll(selector).forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const item = btn.closest(".tree-day");
+                const week = btn.closest(".tree-week");
+                if (!item || !week) return;
+                const wasOpen = item.classList.contains("is-open");
+                week.querySelectorAll(".tree-day.is-open").forEach((d) => {
+                    d.classList.remove("is-open");
+                    d.querySelector("[data-day-toggle], [data-assignment-toggle]")?.setAttribute("aria-expanded", "false");
+                });
+                if (!wasOpen) {
+                    item.classList.add("is-open");
+                    btn.setAttribute("aria-expanded", "true");
+                }
             });
-            if (!wasOpen) {
-                day.classList.add("is-open");
-                btn.setAttribute("aria-expanded", "true");
-            }
         });
-    });
+    };
+
+    bindItemToggle("[data-day-toggle]", "data-day-toggle");
+    bindItemToggle("[data-assignment-toggle]", "data-assignment-toggle");
 
     const hash = window.location.hash;
-    if (hash && hash.startsWith("#day-")) {
-        const dayEl = document.querySelector(hash);
-        if (dayEl) {
-            const week = dayEl.closest(".tree-week");
+    if (hash && hash.startsWith("#week-")) {
+        const weekEl = document.querySelector(hash);
+        if (weekEl) {
+            weekEl.classList.add("is-open");
+            weekEl.querySelector("[data-week-toggle]")?.setAttribute("aria-expanded", "true");
+            setTimeout(() => weekEl.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
+        }
+    }
+    if (hash && (hash.startsWith("#day-") || hash.startsWith("#assignment-"))) {
+        const itemEl = document.querySelector(hash);
+        if (itemEl) {
+            const week = itemEl.closest(".tree-week");
             if (week) {
                 week.classList.add("is-open");
                 week.querySelector("[data-week-toggle]")?.setAttribute("aria-expanded", "true");
             }
-            dayEl.classList.add("is-open");
-            dayEl.querySelector("[data-day-toggle]")?.setAttribute("aria-expanded", "true");
-            setTimeout(() => dayEl.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
+            itemEl.classList.add("is-open");
+            itemEl.querySelector("[data-day-toggle], [data-assignment-toggle]")?.setAttribute("aria-expanded", "true");
+            setTimeout(() => itemEl.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
         }
     }
 

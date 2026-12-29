@@ -566,6 +566,29 @@ public class AdminController : Controller
         }
         _db.StudentTaskSubmissions.RemoveRange(submissions);
 
+        var assignmentIds = await _db.Assignments
+            .Where(a => weekIds.Contains(a.WeekPlanId))
+            .Select(a => a.Id)
+            .ToListAsync();
+        var assignmentSubmissions = await _db.AssignmentTaskSubmissions
+            .Where(s => s.ClassId == classId)
+            .Include(s => s.Files)
+            .Include(s => s.Grade)
+            .ToListAsync();
+        foreach (var submission in assignmentSubmissions)
+        {
+            if (submission.Grade is not null)
+            {
+                _db.AssignmentGrades.Remove(submission.Grade);
+            }
+            _db.AssignmentSubmissionFiles.RemoveRange(submission.Files);
+        }
+        _db.AssignmentTaskSubmissions.RemoveRange(assignmentSubmissions);
+        if (assignmentIds.Count > 0)
+        {
+            _db.Assignments.RemoveRange(_db.Assignments.Where(a => assignmentIds.Contains(a.Id)));
+        }
+
         if (weekIds.Count > 0)
         {
             _db.StudentWeekPlanAccess.RemoveRange(
@@ -641,6 +664,22 @@ public class AdminController : Controller
             _db.SubmissionFiles.RemoveRange(submission.Files);
         }
         _db.StudentTaskSubmissions.RemoveRange(submissions);
+
+        var assignmentSubmissions = await _db.AssignmentTaskSubmissions
+            .Where(s => s.StudentId == studentId)
+            .Include(s => s.Files)
+            .Include(s => s.Grade)
+            .ToListAsync();
+        foreach (var submission in assignmentSubmissions)
+        {
+            if (submission.Grade is not null)
+            {
+                _db.AssignmentGrades.Remove(submission.Grade);
+            }
+            _db.AssignmentSubmissionFiles.RemoveRange(submission.Files);
+        }
+        _db.AssignmentTaskSubmissions.RemoveRange(assignmentSubmissions);
+
         _db.LastWatchedVideos.RemoveRange(_db.LastWatchedVideos.Where(x => x.StudentId == studentId));
         _db.StudentWeekPlanAccess.RemoveRange(_db.StudentWeekPlanAccess.Where(x => x.StudentId == studentId));
         _db.ClassEnrollments.RemoveRange(_db.ClassEnrollments.Where(x => x.StudentId == studentId));

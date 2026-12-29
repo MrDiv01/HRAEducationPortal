@@ -208,6 +208,24 @@
     display: block;
 }
 
+.assignment-section {
+    margin-top: 0.75rem;
+    padding-top: 0.35rem;
+}
+
+.assignment-section-title {
+    margin: 0.35rem 0.35rem 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--hra-primary);
+}
+
+.tree-assignment > .tree-day-btn {
+    background: #f7f4ff;
+}
+
 .day-panel {
     padding: 1rem 1.1rem 1.25rem;
     background: var(--hra-surface);

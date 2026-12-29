@@ -97,8 +97,8 @@
   <data name="GiveGrade" xml:space="preserve"><value>Grade</value></data>
   <data name="Feedback" xml:space="preserve"><value>Feedback</value></data>
   <data name="Score" xml:space="preserve"><value>Score</value></data>
-  <data name="LessonsHint" xml:space="preserve"><value>Click a week to expand days. Click a day to see module, video and task upload.</value></data>
-  <data name="LessonsHintTeacher" xml:space="preserve"><value>Click a week to expand days. Click a day to manage module, video, tasks and grading.</value></data>
+  <data name="LessonsHint" xml:space="preserve"><value>Click a term to expand days and assignments. Click an assignment to see details and upload your task.</value></data>
+  <data name="LessonsHintTeacher" xml:space="preserve"><value>Click a term to expand days and assignments. Open an assignment to review student tasks and grade them.</value></data>
   <data name="NoLessonsYet" xml:space="preserve"><value>No lessons published or you are not assigned to a group.</value></data>
   <data name="NoWeeksYet" xml:space="preserve"><value>No weeks yet.</value></data>
   <data name="NoDaysInWeek" xml:space="preserve"><value>No days in this week.</value></data>
@@ -138,6 +138,9 @@
   <data name="UpdateVideoLink" xml:space="preserve"><value>Video link</value></data>
   <data name="UpdateVideoLinkHint" xml:space="preserve"><value>Clear the field to remove the video.</value></data>
   <data name="Msg_DayUpdated" xml:space="preserve"><value>Day/module updated successfully.</value></data>
+  <data name="DeleteDayModule" xml:space="preserve"><value>Delete module</value></data>
+  <data name="ConfirmDeleteDayModule" xml:space="preserve"><value>Delete this module and its student tasks?</value></data>
+  <data name="Msg_DayDeleted" xml:space="preserve"><value>Module deleted.</value></data>
   <data name="DayName" xml:space="preserve"><value>Day name</value></data>
   <data name="YouTubeEmbed" xml:space="preserve"><value>YouTube embed link</value></data>
   <data name="Activate" xml:space="preserve"><value>Activate</value></data>
@@ -177,7 +180,7 @@
   <data name="ViewClassLessons" xml:space="preserve"><value>View lessons</value></data>
   <data name="ViewClassStudents" xml:space="preserve"><value>View students</value></data>
   <data name="BackToClasses" xml:space="preserve"><value>Back to classes</value></data>
-  <data name="CreateManageHint" xml:space="preserve"><value>Create weeks, day modules, or enable task upload slots.</value></data>
+  <data name="CreateManageHint" xml:space="preserve"><value>Create weeks, day modules, assignments, or enable task upload slots.</value></data>
   <data name="TeacherGradingHint" xml:space="preserve"><value>Overall average across all your classes. Open a class for group average and per-student grades.</value></data>
   <data name="ViewGroupGrading" xml:space="preserve"><value>View grading</value></data>
   <data name="BackToGrading" xml:space="preserve"><value>Back to grading</value></data>
@@ -189,4 +192,27 @@
   <data name="Msg_WeekAccessUpdated" xml:space="preserve"><value>Lesson access updated for this student.</value></data>
   <data name="NoLessonAccessYet" xml:space="preserve"><value>No terms are unlocked for you yet. Contact your administrator.</value></data>
   <data name="Msg_LessonAccessDenied" xml:space="preserve"><value>You do not have access to this term yet.</value></data>
+  <data name="CreateAssignment" xml:space="preserve"><value>+ Create assignment</value></data>
+  <data name="CreateAssignmentHint" xml:space="preserve"><value>Fill in the assignment details. After you continue, choose the term this assignment belongs to.</value></data>
+  <data name="AssignmentHeader" xml:space="preserve"><value>Header</value></data>
+  <data name="AssignmentDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="AssignmentPdf" xml:space="preserve"><value>Assignment PDF</value></data>
+  <data name="OpenAssignmentPdf" xml:space="preserve"><value>Open assignment PDF</value></data>
+  <data name="OptionalFieldHint" xml:space="preserve"><value>Optional. Leave empty if not needed.</value></data>
+  <data name="ContinueToTerms" xml:space="preserve"><value>Continue to terms</value></data>
+  <data name="SelectTerm" xml:space="preserve"><value>Select term</value></data>
+  <data name="SelectTermHint" xml:space="preserve"><value>Choose the term that will receive this assignment.</value></data>
+  <data name="AddAssignmentToTerm" xml:space="preserve"><value>Add assignment to term</value></data>
+  <data name="EditAssignment" xml:space="preserve"><value>Edit assignment</value></data>
+  <data name="AssignmentSection" xml:space="preserve"><value>Assignments</value></data>
+  <data name="Assignments" xml:space="preserve"><value>assignments</value></data>
+  <data name="NoAssignmentsInTerm" xml:space="preserve"><value>No assignments in this term.</value></data>
+  <data name="UploadAssignmentTaskHint" xml:space="preserve"><value>Select one or more PDF files for this assignment task.</value></data>
+  <data name="RemovePdf" xml:space="preserve"><value>Remove current PDF</value></data>
+  <data name="NoPdf" xml:space="preserve"><value>No PDF attached.</value></data>
+  <data name="Msg_AssignmentCreated" xml:space="preserve"><value>Assignment added to the selected term.</value></data>
+  <data name="Msg_AssignmentUpdated" xml:space="preserve"><value>Assignment updated successfully.</value></data>
+  <data name="Msg_AssignmentDraftMissing" xml:space="preserve"><value>Assignment details were not found. Please create the assignment again.</value></data>
+  <data name="Msg_TermNotFound" xml:space="preserve"><value>Term not found.</value></data>
+  <data name="Msg_AssignmentNotFound" xml:space="preserve"><value>Assignment not found.</value></data>
 </root>

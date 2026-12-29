@@ -19,6 +19,10 @@ public sealed class ApplicationDbContext : IdentityDbContext<AppUser, Microsoft.
     public DbSet<Grade> Grades => Set<Grade>();
     public DbSet<LastWatchedVideo> LastWatchedVideos => Set<LastWatchedVideo>();
     public DbSet<StudentWeekPlanAccess> StudentWeekPlanAccess => Set<StudentWeekPlanAccess>();
+    public DbSet<Assignment> Assignments => Set<Assignment>();
+    public DbSet<AssignmentTaskSubmission> AssignmentTaskSubmissions => Set<AssignmentTaskSubmission>();
+    public DbSet<AssignmentSubmissionFile> AssignmentSubmissionFiles => Set<AssignmentSubmissionFile>();
+    public DbSet<AssignmentGrade> AssignmentGrades => Set<AssignmentGrade>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -102,5 +106,46 @@ public sealed class ApplicationDbContext : IdentityDbContext<AppUser, Microsoft.
             .WithMany()
             .HasForeignKey(x => x.WeekPlanId)
             .OnDelete(DeleteBehavior.NoAction);
+
+        builder.Entity<Assignment>()
+            .HasOne(x => x.WeekPlan)
+            .WithMany(w => w.Assignments)
+            .HasForeignKey(x => x.WeekPlanId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.Entity<AssignmentTaskSubmission>()
+            .HasOne(x => x.Student)
+            .WithMany()
+            .HasForeignKey(x => x.StudentId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.Entity<AssignmentTaskSubmission>()
+            .HasOne(x => x.ClassRoom)
+            .WithMany()
+            .HasForeignKey(x => x.ClassId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.Entity<AssignmentTaskSubmission>()
+            .HasOne(x => x.WeekPlan)
+            .WithMany()
+            .HasForeignKey(x => x.WeekId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.Entity<AssignmentTaskSubmission>()
+            .HasOne(x => x.Assignment)
+            .WithMany(a => a.TaskSubmissions)
+            .HasForeignKey(x => x.AssignmentId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.Entity<AssignmentTaskSubmission>()
+            .HasOne(x => x.Grade)
+            .WithOne(g => g.AssignmentTaskSubmission)
+            .HasForeignKey<AssignmentGrade>(g => g.AssignmentTaskSubmissionId);
+
+        builder.Entity<AssignmentSubmissionFile>()
+            .HasOne(x => x.AssignmentTaskSubmission)
+            .WithMany(s => s.Files)
+            .HasForeignKey(x => x.AssignmentTaskSubmissionId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

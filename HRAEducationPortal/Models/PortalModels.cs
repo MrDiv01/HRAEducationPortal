@@ -201,3 +201,91 @@ public sealed class GradeSubmissionViewModel
 
     public string? Feedback { get; set; }
 }
+
+public sealed class CreateAssignmentViewModel
+{
+    [Required]
+    [MaxLength(160)]
+    public string Header { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(4000)]
+    public string Description { get; set; } = string.Empty;
+
+    public IFormFile? PdfFile { get; set; }
+
+    public string? YouTubeEmbedLink { get; set; }
+
+    public bool HasDeadline { get; set; }
+
+    public DateTime? DeadlineAt { get; set; }
+}
+
+public sealed class AttachAssignmentViewModel
+{
+    [Required]
+    public Guid WeekId { get; set; }
+}
+
+public sealed class PendingAssignmentDraft
+{
+    public string Header { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string? PdfPath { get; set; }
+    public string? YouTubeEmbedLink { get; set; }
+    public DateTime? DeadlineUtc { get; set; }
+}
+
+public sealed class EditAssignmentViewModel
+{
+    public Guid Id { get; set; }
+
+    public Guid ClassId { get; set; }
+
+    public Guid WeekId { get; set; }
+
+    [Required]
+    [MaxLength(160)]
+    public string Header { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(4000)]
+    public string Description { get; set; } = string.Empty;
+
+    public IFormFile? PdfFile { get; set; }
+
+    public string? YouTubeEmbedLink { get; set; }
+
+    public string? CurrentPdfPath { get; set; }
+
+    public bool RemovePdf { get; set; }
+
+    public bool HasDeadline { get; set; }
+
+    public DateTime? DeadlineAt { get; set; }
+}
+
+public sealed class SubmitAssignmentTaskViewModel
+{
+    [Required]
+    public Guid ClassId { get; set; }
+
+    [Required]
+    public Guid WeekId { get; set; }
+
+    [Required]
+    public Guid AssignmentId { get; set; }
+
+    [Required]
+    public List<IFormFile> PdfFiles { get; set; } = [];
+}
+
+public sealed class GradeListItem
+{
+    public Guid ClassId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public int? Score { get; set; }
+    public string? Feedback { get; set; }
+    public DateTime SubmittedAtUtc { get; set; }
+    public bool IsLate { get; set; }
+}

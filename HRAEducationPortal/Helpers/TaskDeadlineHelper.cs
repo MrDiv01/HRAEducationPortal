@@ -7,7 +7,13 @@ public static class TaskDeadlineHelper
     public static bool HasDeadline(DayModule day) => day.TaskDeadlineUtc.HasValue;
 
     public static bool IsLateSubmission(DayModule day, DateTime submittedAtUtc) =>
-        day.TaskDeadlineUtc.HasValue && submittedAtUtc > day.TaskDeadlineUtc.Value;
+        IsLateSubmission(day.TaskDeadlineUtc, submittedAtUtc);
+
+    public static bool IsLateSubmission(Assignment assignment, DateTime submittedAtUtc) =>
+        IsLateSubmission(assignment.DeadlineUtc, submittedAtUtc);
+
+    public static bool IsLateSubmission(DateTime? deadlineUtc, DateTime submittedAtUtc) =>
+        deadlineUtc.HasValue && submittedAtUtc > deadlineUtc.Value;
 
     public static DateTime? ToDeadlineUtc(bool hasDeadline, DateTime? deadlineLocal)
     {

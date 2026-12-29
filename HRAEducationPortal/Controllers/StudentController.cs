@@ -63,9 +63,12 @@ public class StudentController : Controller
 
         ViewBag.ActiveNav = "progress";
         var submissions = await GetStudentSubmissionsAsync(user.Id);
-        var graded = submissions.Count(s => s.Grade is not null);
-        ViewBag.ProgressPercent = submissions.Count == 0 ? 0 : (int)Math.Round((graded / (double)submissions.Count) * 100);
+        var assignmentSubmissions = await GetStudentAssignmentSubmissionsAsync(user.Id);
+        var total = submissions.Count + assignmentSubmissions.Count;
+        var graded = submissions.Count(s => s.Grade is not null) + assignmentSubmissions.Count(s => s.Grade is not null);
+        ViewBag.ProgressPercent = total == 0 ? 0 : (int)Math.Round((graded / (double)total) * 100);
         ViewBag.MySubmissions = submissions;
+        ViewBag.TotalSubmissionCount = total;
         return View();
     }
 
@@ -119,9 +122,10 @@ public class StudentController : Controller
         ViewBag.ActiveNav = "grades";
         var classes = await GetStudentClassesAsync(user.Id);
         var submissions = await GetStudentSubmissionsAsync(user.Id);
-        ViewBag.OverallAverage = CalculateAverageScore(submissions);
-        ViewBag.OverallGradedCount = submissions.Count(s => s.Grade is not null);
-        ViewBag.GroupSummaries = BuildGroupGradeSummaries(classes, submissions);
+        var assignmentSubmissions = await GetStudentAssignmentSubmissionsAsync(user.Id);
+        ViewBag.OverallAverage = CalculateCombinedAverage(submissions, assignmentSubmissions);
+        ViewBag.OverallGradedCount = submissions.Count(s => s.Grade is not null) + assignmentSubmissions.Count(s => s.Grade is not null);
+        ViewBag.GroupSummaries = BuildGroupGradeSummaries(classes, submissions, assignmentSubmissions);
         return View();
     }
 
@@ -138,8 +142,11 @@ public class StudentController : Controller
         var submissions = (await GetStudentSubmissionsAsync(user.Id))
             .Where(s => s.ClassId == id)
             .ToList();
-        ViewBag.GroupAverage = CalculateAverageScore(submissions);
-        ViewBag.MySubmissions = submissions;
+        var assignmentSubmissions = (await GetStudentAssignmentSubmissionsAsync(user.Id))
+            .Where(s => s.ClassId == id)
+            .ToList();
+        ViewBag.GroupAverage = CalculateCombinedAverage(submissions, assignmentSubmissions);
+        ViewBag.GradeItems = BuildGradeListItems(submissions, assignmentSubmissions);
         return View();
     }
 
@@ -231,6 +238,91 @@ public class StudentController : Controller
     }
 
     [HttpPost]
+    public async Task<IActionResult> SubmitAssignmentTask(SubmitAssignmentTaskViewModel model)
+    {
+        var user = await GetCurrentStudentAsync();
+        if (user is null) return RedirectToAction("Login", "Account");
+
+        var classIds = await GetStudentClassIdsAsync(user.Id);
+
+        IActionResult RedirectWithError(string message)
+        {
+            TempData["Error"] = message;
+            return RedirectToGroupLessons(model.ClassId, assignmentId: model.AssignmentId);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            var first = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage;
+            return RedirectWithError(first ?? _localizer["Msg_InvalidData"].Value);
+        }
+
+        if (!classIds.Contains(model.ClassId))
+        {
+            return RedirectWithError(_localizer["Msg_ClassNotYours"].Value);
+        }
+
+        var week = await _db.WeekPlans.FirstOrDefaultAsync(w => w.Id == model.WeekId && w.ClassId == model.ClassId);
+        var assignment = await _db.Assignments.FirstOrDefaultAsync(a => a.Id == model.AssignmentId && a.WeekPlanId == model.WeekId);
+
+        if (week is null || assignment is null)
+        {
+            return RedirectWithError(_localizer["Msg_AssignmentNotFound"].Value);
+        }
+
+        if (!await StudentWeekAccessHelper.HasWeekPlanAccessAsync(_db, user.Id, model.WeekId))
+        {
+            return RedirectWithError(_localizer["Msg_LessonAccessDenied"].Value);
+        }
+
+        if (model.PdfFiles.Count == 0)
+        {
+            return RedirectWithError(_localizer["Msg_AtLeastOnePdf"].Value);
+        }
+        var validPdfFiles = model.PdfFiles
+            .Where(f => f.Length > 0 && (f.ContentType.Contains("pdf", StringComparison.OrdinalIgnoreCase)
+                || f.FileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+        if (validPdfFiles.Count == 0)
+        {
+            return RedirectWithError(_localizer["Msg_PdfOnly"].Value);
+        }
+
+        var submission = new AssignmentTaskSubmission
+        {
+            StudentId = user.Id,
+            ClassId = model.ClassId,
+            WeekId = model.WeekId,
+            AssignmentId = model.AssignmentId
+        };
+        _db.AssignmentTaskSubmissions.Add(submission);
+        await _db.SaveChangesAsync();
+
+        var uploadsDir = Path.Combine(_environment.WebRootPath, "uploads", "assignment-tasks", submission.Id.ToString());
+        Directory.CreateDirectory(uploadsDir);
+
+        foreach (var file in validPdfFiles)
+        {
+            var storedName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
+            var targetPath = Path.Combine(uploadsDir, storedName);
+            await using var stream = System.IO.File.Create(targetPath);
+            await file.CopyToAsync(stream);
+
+            _db.AssignmentSubmissionFiles.Add(new AssignmentSubmissionFile
+            {
+                AssignmentTaskSubmissionId = submission.Id,
+                FileName = file.FileName,
+                FilePath = $"/uploads/assignment-tasks/{submission.Id}/{storedName}"
+            });
+        }
+
+        await _db.SaveChangesAsync();
+
+        TempData["Message"] = _localizer["Msg_TaskUploaded"].Value;
+        return RedirectToGroupLessons(model.ClassId, assignmentId: model.AssignmentId);
+    }
+
+    [HttpPost]
     public async Task<IActionResult> MarkVideoWatched(Guid dayModuleId, Guid? classId)
     {
         var user = await GetCurrentStudentAsync();
@@ -310,10 +402,18 @@ public class StudentController : Controller
         var weeks = await _db.WeekPlans
             .Where(w => w.ClassId == classId && grantedWeekIds.Contains(w.Id))
             .Include(w => w.DayModules)
+            .Include(w => w.Assignments)
             .OrderBy(w => w.Name)
             .ToListAsync();
 
         var mySubmissions = await _db.StudentTaskSubmissions
+            .Where(s => s.StudentId == studentId && s.ClassId == classId)
+            .Include(s => s.Files)
+            .Include(s => s.Grade)
+            .OrderByDescending(s => s.SubmittedAtUtc)
+            .ToListAsync();
+
+        var myAssignmentSubmissions = await _db.AssignmentTaskSubmissions
             .Where(s => s.StudentId == studentId && s.ClassId == classId)
             .Include(s => s.Files)
             .Include(s => s.Grade)
@@ -331,41 +431,91 @@ public class StudentController : Controller
         ViewBag.LatestSubmissionByDay = mySubmissions
             .GroupBy(s => s.DayModuleId)
             .ToDictionary(g => g.Key, g => g.First());
+        ViewBag.LatestSubmissionByAssignment = myAssignmentSubmissions
+            .GroupBy(s => s.AssignmentId)
+            .ToDictionary(g => g.Key, g => g.First());
         ViewBag.HasWeekPlansInClass = await _db.WeekPlans.AnyAsync(w => w.ClassId == classId);
     }
 
-    private static double? CalculateAverageScore(IEnumerable<StudentTaskSubmission> submissions)
+    private async Task<List<AssignmentTaskSubmission>> GetStudentAssignmentSubmissionsAsync(Guid studentId) =>
+        await _db.AssignmentTaskSubmissions
+            .Where(s => s.StudentId == studentId)
+            .Include(s => s.Assignment)
+            .Include(s => s.Files)
+            .Include(s => s.Grade)
+            .OrderByDescending(s => s.SubmittedAtUtc)
+            .ToListAsync();
+
+    private static double? CalculateCombinedAverage(
+        IEnumerable<StudentTaskSubmission> submissions,
+        IEnumerable<AssignmentTaskSubmission> assignmentSubmissions)
     {
-        var graded = submissions.Where(s => s.Grade is not null).ToList();
-        return graded.Count == 0 ? null : Math.Round(graded.Average(s => s.Grade!.Score), 1);
+        var scores = submissions.Where(s => s.Grade is not null).Select(s => s.Grade!.Score)
+            .Concat(assignmentSubmissions.Where(s => s.Grade is not null).Select(s => s.Grade!.Score))
+            .ToList();
+        return scores.Count == 0 ? null : Math.Round(scores.Average(), 1);
     }
 
     private static List<StudentGroupGradeSummary> BuildGroupGradeSummaries(
         List<ClassRoom> classes,
-        List<StudentTaskSubmission> submissions)
+        List<StudentTaskSubmission> submissions,
+        List<AssignmentTaskSubmission> assignmentSubmissions)
     {
         return classes
             .OrderBy(c => c.Name)
             .Select(c =>
             {
                 var classSubs = submissions.Where(s => s.ClassId == c.Id).ToList();
-                var graded = classSubs.Where(s => s.Grade is not null).ToList();
+                var classAssignmentSubs = assignmentSubmissions.Where(s => s.ClassId == c.Id).ToList();
+                var gradedCount = classSubs.Count(s => s.Grade is not null) + classAssignmentSubs.Count(s => s.Grade is not null);
+                var totalCount = classSubs.Count + classAssignmentSubs.Count;
                 return new StudentGroupGradeSummary
                 {
                     ClassId = c.Id,
                     ClassName = c.Name,
-                    AverageScore = graded.Count == 0 ? null : Math.Round(graded.Average(s => s.Grade!.Score), 1),
-                    GradedCount = graded.Count,
-                    PendingCount = classSubs.Count - graded.Count
+                    AverageScore = CalculateCombinedAverage(classSubs, classAssignmentSubs),
+                    GradedCount = gradedCount,
+                    PendingCount = totalCount - gradedCount
                 };
             })
             .ToList();
     }
 
-    private IActionResult RedirectToGroupLessons(Guid classId, Guid? dayModuleId = null)
+    private static List<GradeListItem> BuildGradeListItems(
+        List<StudentTaskSubmission> submissions,
+        List<AssignmentTaskSubmission> assignmentSubmissions)
+    {
+        var items = submissions.Select(s => new GradeListItem
+        {
+            ClassId = s.ClassId,
+            Title = s.DayModule?.Name ?? string.Empty,
+            Score = s.Grade?.Score,
+            Feedback = s.Grade?.Feedback,
+            SubmittedAtUtc = s.SubmittedAtUtc,
+            IsLate = s.DayModule is not null && TaskDeadlineHelper.IsLateSubmission(s.DayModule, s.SubmittedAtUtc)
+        }).ToList();
+
+        items.AddRange(assignmentSubmissions.Select(s => new GradeListItem
+        {
+            ClassId = s.ClassId,
+            Title = s.Assignment?.Header ?? string.Empty,
+            Score = s.Grade?.Score,
+            Feedback = s.Grade?.Feedback,
+            SubmittedAtUtc = s.SubmittedAtUtc,
+            IsLate = s.Assignment is not null && TaskDeadlineHelper.IsLateSubmission(s.Assignment, s.SubmittedAtUtc)
+        }));
+
+        return items.OrderByDescending(i => i.SubmittedAtUtc).ToList();
+    }
+
+    private IActionResult RedirectToGroupLessons(Guid classId, Guid? dayModuleId = null, Guid? assignmentId = null)
     {
         var url = Url.Action(nameof(GroupLessons), new { id = classId }) ?? $"/Student/GroupLessons/{classId}";
-        if (dayModuleId.HasValue)
+        if (assignmentId.HasValue)
+        {
+            url += $"#assignment-{assignmentId.Value}";
+        }
+        else if (dayModuleId.HasValue)
         {
             url += $"#day-{dayModuleId.Value}";
         }
