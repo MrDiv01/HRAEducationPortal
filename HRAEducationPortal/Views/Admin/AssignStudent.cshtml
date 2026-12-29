@@ -1,0 +1,74 @@
+@model AssignStudentViewModel
+
+@{
+
+    ViewData["Title"] = L["AssignStudent"];
+
+    var students = (IEnumerable<AppUser>)ViewBag.Students;
+
+    var classes = (List<ClassRoom>)ViewBag.Classes;
+
+}
+
+
+
+<section class="student-section">
+
+    <h1 class="student-section-title">@L["AssignStudentTitle"]</h1>
+
+    <div class="student-stat-card portal-form-card">
+
+        <form asp-action="AssignStudent" method="post">
+
+            <div asp-validation-summary="All" class="text-warning mb-2"></div>
+
+            <div class="mb-3">
+
+                <label asp-for="StudentId" class="form-label">@L["Students"]</label>
+
+                <select asp-for="StudentId" class="form-select">
+
+                    <option value="">@L["SelectStudent"]</option>
+
+                    @foreach (var s in students)
+
+                    {
+
+                        <option value="@s.Id">@s.FullName (@s.UserName)</option>
+
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="ClassId" class="form-label">@L["Classes"]</label>
+
+                <select asp-for="ClassId" class="form-select">
+
+                    <option value="">@L["SelectClass"]</option>
+
+                    @foreach (var c in classes)
+
+                    {
+
+                        <option value="@c.Id">@c.Name</option>
+
+                    }
+
+                </select>
+
+            </div>
+
+            <button class="btn btn-primary">@L["Add"]</button>
+
+            <a class="btn btn-outline-light ms-2" asp-action="Classes">@L["Back"]</a>
+
+        </form>
+
+    </div>
+
+</section>
+

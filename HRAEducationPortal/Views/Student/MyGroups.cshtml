@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = L["MyGroups"];
+    var classes = (List<ClassRoom>)ViewBag.Classes;
+}
+
+<section class="student-section">
+    <h1 class="student-section-title">@L["MyGroups"]</h1>
+    <p class="text-secondary mb-3">@L["MyGroupsHint"]</p>
+
+    @if (!classes.Any())
+    {
+        <div class="student-stat-card">
+            <p class="text-secondary mb-0">@L["NoLessonsYet"]</p>
+        </div>
+    }
+    else
+    {
+        <div class="portal-action-grid">
+            @foreach (var c in classes.OrderBy(x => x.Name))
+            {
+                <a class="portal-action-card" asp-action="GroupLessons" asp-route-id="@c.Id">
+                    <div class="fw-semibold">@c.Name</div>
+                    <div class="small text-secondary mt-1">@L["ViewGroupLessons"] →</div>
+                </a>
+            }
+        </div>
+    }
+</section>

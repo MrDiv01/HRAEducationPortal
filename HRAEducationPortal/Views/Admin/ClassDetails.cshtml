@@ -1,0 +1,50 @@
+@model ClassRoom
+@{
+    ViewData["Title"] = Model.Name;
+    var enrollments = Model.Enrollments.OrderBy(e => e.Student?.FullName).ToList();
+}
+
+<section class="student-section">
+    <a class="btn btn-sm btn-outline-light mb-2" asp-action="Classes">← @L["BackToClasses"]</a>
+    <h1 class="student-section-title">@Model.Name</h1>
+    <p class="text-secondary mb-3">
+        @L["Teachers"]: <span class="fw-semibold">@(Model.Teacher?.FullName ?? "—")</span>
+        · @enrollments.Count @L["StudentCountCol"]
+    </p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3 section-header-row">
+        <a class="btn btn-sm btn-primary" asp-action="AssignStudent" asp-route-classId="@Model.Id">@L["AddToClass"]</a>
+        <a class="btn btn-sm btn-outline-light" asp-action="EditClass" asp-route-id="@Model.Id">@L["EditClass"]</a>
+    </div>
+
+    <div class="student-stat-card">
+        <h2 class="h5 mb-3">@L["StudentsInClass"]</h2>
+
+        @if (!enrollments.Any())
+        {
+            <p class="text-secondary mb-0">@L["NoStudentsInClass"]</p>
+        }
+        else
+        {
+            <ul class="grades-list mb-0">
+                @foreach (var e in enrollments)
+                {
+                    <li class="grades-list-item">
+                        <div class="grades-list-main">
+                            <span class="fw-semibold">@(e.Student?.FullName ?? "—")</span>
+                            <div class="portal-table-actions">
+                            <a class="btn btn-sm btn-outline-light" asp-action="ManageStudentWeekAccess" asp-route-classId="@Model.Id" asp-route-studentId="@e.StudentId">@L["ManageTermAccess"]</a>
+                            <form asp-action="RemoveEnrollment" method="post" class="d-inline" onsubmit="return confirm(@System.Text.Json.JsonSerializer.Serialize(L["ConfirmRemoveEnrollment"].Value));">
+                                <input type="hidden" name="enrollmentId" value="@e.Id" />
+                                <input type="hidden" name="classId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@L["RemoveFromClass"]</button>
+                            </form>
+                            </div>
+                        </div>
+                        <div class="text-secondary small mt-1">@e.Student?.UserName · @e.Student?.Email</div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

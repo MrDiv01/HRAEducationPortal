@@ -1,0 +1,132 @@
+@model EditClassViewModel
+
+@{
+
+    ViewData["Title"] = L["EditClass"];
+
+    var teachers = (IEnumerable<AppUser>)ViewBag.Teachers;
+
+    var enrollments = (List<ClassEnrollment>)ViewBag.Enrollments;
+
+}
+
+
+
+<section class="student-section">
+
+    <h1 class="student-section-title">@L["EditClass"]</h1>
+
+
+
+    <div class="row g-3">
+
+        <div class="col-lg-6">
+
+            <div class="student-stat-card">
+
+                <form asp-action="EditClass" method="post">
+
+                    <input type="hidden" asp-for="Id" />
+
+                    <div asp-validation-summary="All" class="text-warning mb-2"></div>
+
+                    <div class="mb-2">
+
+                        <label asp-for="ClassName" class="form-label">@L["ClassName"]</label>
+
+                        <input asp-for="ClassName" class="form-control" />
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <label asp-for="TeacherId" class="form-label">@L["Teachers"]</label>
+
+                        <select asp-for="TeacherId" class="form-select">
+
+                            <option value="">@L["SelectTeacher"]</option>
+
+                            @foreach (var t in teachers)
+
+                            {
+
+                                <option value="@t.Id">@t.FullName</option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mt-2">@L["Save"]</button>
+
+                    <a class="btn btn-outline-light mt-2 ms-2" asp-action="Classes">@L["Back"]</a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="col-lg-6">
+
+            <div class="student-stat-card">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 section-header-row">
+
+                    <h5 class="mb-0">@L["StudentsInClass"]</h5>
+
+                    <a class="btn btn-sm btn-outline-light" asp-action="AssignStudent" asp-route-classId="@Model.Id">@L["AddToClass"]</a>
+
+                </div>
+
+                @if (!enrollments.Any())
+
+                {
+
+                    <p class="text-secondary mb-0">@L["NoStudentsInClass"]</p>
+
+                }
+
+                else
+
+                {
+
+                    <ul class="list-clean mb-0">
+
+                        @foreach (var e in enrollments)
+
+                        {
+
+                            <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 portal-list-row">
+
+                                <span>@(e.Student?.FullName ?? "—") <span class="text-secondary small">(@e.Student?.UserName)</span></span>
+
+                                <form asp-action="RemoveEnrollment" method="post" class="d-inline" onsubmit="return confirm(@System.Text.Json.JsonSerializer.Serialize(L["ConfirmRemoveEnrollment"].Value));">
+
+                                    <input type="hidden" name="enrollmentId" value="@e.Id" />
+
+                                    <input type="hidden" name="classId" value="@Model.Id" />
+
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">@L["RemoveFromClass"]</button>
+
+                                </form>
+
+                            </li>
+
+                        }
+
+                    </ul>
+
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+

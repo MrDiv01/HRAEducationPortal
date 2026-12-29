@@ -1,0 +1,101 @@
+@model IEnumerable<AppUser>
+
+@{
+
+    ViewData["Title"] = L["Teachers"];
+
+}
+
+
+
+<section class="student-section">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 section-header-row">
+
+        <h1 class="student-section-title mb-0">@L["Teachers"]</h1>
+
+        <a class="btn btn-primary" asp-action="CreateTeacher">@L["NewTeacher"]</a>
+
+    </div>
+
+
+
+    <div class="student-stat-card">
+
+        @if (!Model.Any())
+
+        {
+
+            <p class="text-secondary mb-0">@L["NoTeachers"]</p>
+
+        }
+
+        else
+
+        {
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0 portal-crud-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>@L["FullName"]</th>
+
+                            <th>@L["Username"]</th>
+
+                            <th>@L["Email"]</th>
+
+                            <th class="text-end">@L["Actions"]</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var t in Model.OrderBy(x => x.FullName))
+
+                        {
+
+                            <tr>
+
+                                <td>@t.FullName</td>
+
+                                <td>@t.UserName</td>
+
+                                <td>@t.Email</td>
+
+                                <td class="text-end">
+                                    <div class="portal-table-actions">
+                                    <a class="btn btn-sm btn-outline-light" asp-action="EditTeacher" asp-route-id="@t.Id">@L["Edit"]</a>
+
+                                    <form asp-action="DeleteTeacher" method="post" class="d-inline" onsubmit="return confirm(@System.Text.Json.JsonSerializer.Serialize(L["ConfirmDeleteTeacher"].Value));">
+
+                                        <input type="hidden" name="id" value="@t.Id" />
+
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+
+                                    </form>
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        }
+
+    </div>
+
+</section>
+

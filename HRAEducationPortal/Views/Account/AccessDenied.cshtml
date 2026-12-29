@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = L["AccessDenied"];
+    Layout = "_Layout";
+}
+
+<div class="glass-card mt-4">
+    <h2>@L["AccessDenied"]</h2>
+    <p class="text-secondary">@L["AccessDeniedMessage"]</p>
+    <a class="btn btn-primary" asp-controller="Portal" asp-action="Index">@L["ReturnToPortal"]</a>
+</div>

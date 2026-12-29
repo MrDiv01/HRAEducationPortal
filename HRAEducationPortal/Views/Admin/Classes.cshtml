@@ -1,0 +1,112 @@
+@model IEnumerable<ClassRoom>
+
+@{
+
+    ViewData["Title"] = L["Classes"];
+
+}
+
+
+
+<section class="student-section">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 section-header-row">
+
+        <h1 class="student-section-title mb-0">@L["Classes"]</h1>
+
+        <div class="d-flex gap-2">
+
+            <a class="btn btn-outline-light" asp-action="AssignStudent">@L["AssignStudent"]</a>
+
+            <a class="btn btn-primary" asp-action="CreateClass">@L["NewClass"]</a>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="student-stat-card">
+
+        @if (!Model.Any())
+
+        {
+
+            <p class="text-secondary mb-0">@L["NoClasses"]</p>
+
+        }
+
+        else
+
+        {
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0 portal-crud-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>@L["ClassName"]</th>
+
+                            <th>@L["Teachers"]</th>
+
+                            <th>@L["StudentCountCol"]</th>
+
+                            <th class="text-end">@L["Actions"]</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var c in Model)
+
+                        {
+
+                            <tr>
+
+                                <td>
+                                    <a class="fw-semibold text-decoration-none" asp-action="ClassDetails" asp-route-id="@c.Id">@c.Name</a>
+                                </td>
+
+                                <td>@(c.Teacher?.FullName ?? "—")</td>
+
+                                <td>
+                                    <a asp-action="ClassDetails" asp-route-id="@c.Id" class="text-decoration-none">@c.Enrollments.Count</a>
+                                </td>
+
+                                <td class="text-end">
+                                    <div class="portal-table-actions">
+                                    <a class="btn btn-sm btn-outline-light" asp-action="ClassDetails" asp-route-id="@c.Id">@L["ViewClassStudents"]</a>
+                                    <a class="btn btn-sm btn-outline-light" asp-action="EditClass" asp-route-id="@c.Id">@L["Edit"]</a>
+
+                                    <form asp-action="DeleteClass" method="post" class="d-inline" onsubmit="return confirm(@System.Text.Json.JsonSerializer.Serialize(L["ConfirmDeleteClass"].Value));">
+
+                                        <input type="hidden" name="id" value="@c.Id" />
+
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+
+                                    </form>
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        }
+
+    </div>
+
+</section>
+

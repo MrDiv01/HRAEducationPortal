@@ -1,0 +1,65 @@
+@model CreateDayModuleViewModel
+
+@{
+
+    ViewData["Title"] = L["DayModuleCreate"];
+
+    var weeks = (List<WeekPlan>)ViewBag.Weeks;
+
+}
+
+
+
+<section class="student-section">
+
+    <h1 class="student-section-title">@L["DayModuleCreate"]</h1>
+
+    <div class="student-stat-card portal-form-card">
+
+        <form asp-action="CreateDayModule" method="post" enctype="multipart/form-data">
+
+            <div asp-validation-summary="All" class="text-warning mb-2"></div>
+
+            <div class="mb-2">
+
+                <label asp-for="WeekId" class="form-label">@L["SelectWeek"]</label>
+
+                <select asp-for="WeekId" class="form-select">
+
+                    <option value="">@L["SelectWeek"]</option>
+
+                    @foreach (var w in weeks)
+
+                    {
+
+                        <option value="@w.Id">@w.Name</option>
+
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="mb-2"><label asp-for="DayName" class="form-label">@L["DayName"]</label><input asp-for="DayName" class="form-control" placeholder="Day 1" /></div>
+
+            <div class="mb-2"><label asp-for="ModulePdfFile" class="form-label">@L["ModulePdf"]</label><input asp-for="ModulePdfFile" type="file" accept=".pdf,application/pdf" class="form-control" /></div>
+
+            <div class="mb-2">
+
+                <label asp-for="YouTubeEmbedLink" class="form-label">@L["YouTubeEmbed"]</label>
+
+                <input asp-for="YouTubeEmbedLink" class="form-control" placeholder="https://www.youtube.com/watch?v=... və ya embed / iframe kodu" />
+                <div class="form-text">YouTube watch linki, embed URL və ya tam &lt;iframe&gt; kodu yapışdıra bilərsiniz.</div>
+
+            </div>
+
+            <button class="btn btn-primary mt-2">@L["Create"]</button>
+
+            <a class="btn btn-outline-light mt-2 ms-2" asp-action="CreateManage">@L["Back"]</a>
+
+        </form>
+
+    </div>
+
+</section>
+

@@ -1,0 +1,176 @@
+@{
+    var classRoom = (ClassRoom)ViewBag.ClassRoom;
+    var classId = (Guid)ViewBag.ClassId;
+    var weeks = (List<WeekPlan>)ViewBag.Weeks;
+    var latestByDay = (Dictionary<Guid, StudentTaskSubmission>)ViewBag.LatestSubmissionByDay;
+    var watchedSet = (HashSet<Guid>)ViewBag.WatchedDayIds;
+    ViewData["Title"] = $"{classRoom.Name} — {L["Lessons"]}";
+}
+
+<section class="student-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 section-header-row">
+        <div>
+            <a class="btn btn-sm btn-outline-light mb-2" asp-action="MyGroups">← @L["BackToGroups"]</a>
+            <h1 class="student-section-title mb-0">@classRoom.Name</h1>
+            <p class="text-secondary mb-0 mt-1">@L["Lessons"]</p>
+        </div>
+    </div>
+    <p class="text-secondary mb-3">@L["LessonsHint"]</p>
+
+    @if (!weeks.Any())
+    {
+        <div class="empty-state glass-card">
+            <p class="mb-0">
+                @if (ViewBag.HasWeekPlansInClass == true)
+                {
+                    @L["NoLessonAccessYet"]
+                }
+                else
+                {
+                    @L["NoLessonsYet"]
+                }
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="lesson-tree" id="lessonTree">
+            @foreach (var week in weeks)
+            {
+                <div class="tree-week" data-week-id="@week.Id">
+                    <button type="button" class="tree-week-btn" data-week-toggle aria-expanded="false">
+                        <span class="tree-chevron" aria-hidden="true">▶</span>
+                        <span class="tree-week-title">@week.Name</span>
+                        <span class="tree-count">@week.DayModules.Count @L["Days"]</span>
+                    </button>
+
+                    <div class="tree-week-panel">
+                        @if (!week.DayModules.Any())
+                        {
+                            <div class="p-3 text-secondary small">@L["NoDaysInWeek"]</div>
+                        }
+                        else
+                        {
+                            @foreach (var day in week.DayModules.OrderBy(d => d.Name))
+                            {
+                                latestByDay.TryGetValue(day.Id, out var latestSubmission);
+                                <div class="tree-day" id="day-@day.Id" data-day-id="@day.Id">
+                                    <button type="button" class="tree-day-btn" data-day-toggle aria-expanded="false">
+                                        <span class="tree-chevron" aria-hidden="true">▶</span>
+                                        <span class="tree-day-title">@day.Name</span>
+                                        @if (day.TaskSubmissionEnabled)
+                                        {
+                                            <span class="day-badge open">@L["TaskOpen"]</span>
+                                            @if (day.TaskDeadlineUtc.HasValue)
+                                            {
+                                                <span class="day-badge deadline">@L["TaskDeadline"]: @TaskDeadlineHelper.FormatDeadlineLocal(day.TaskDeadlineUtc.Value)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="day-badge">@L["TaskNoDeadline"]</span>
+                                            }
+                                        }
+                                        @if (latestSubmission?.Grade is not null)
+                                        {
+                                            <span class="grade-pill done">@latestSubmission.Grade.Score/100</span>
+                                        }
+                                    </button>
+                                    <div class="tree-day-panel">
+                                        <div class="day-panel">
+                                            <div class="day-panel-meta">
+                                                @if (watchedSet.Contains(day.Id))
+                                                {
+                                                    <span class="day-badge">@L["VideoWatched"]</span>
+                                                }
+                                                @if (latestSubmission is not null)
+                                                {
+                                                    <span class="day-badge">@latestSubmission.Files.Count @L["PdfsUploaded"]</span>
+                                                }
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <a class="btn btn-sm btn-outline-light" href="@day.ModulePdfPath" target="_blank" rel="noopener">
+                                                    @L["OpenModulePdf"]
+                                                </a>
+                                            </div>
+
+                                            @{
+                                                var videoEmbedUrl = VideoEmbedHelper.NormalizeYouTubeEmbedUrl(day.YouTubeEmbedLink);
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(videoEmbedUrl))
+                                            {
+                                                <div class="module-video ratio ratio-16x9">
+                                                    <iframe src="@videoEmbedUrl" title="@day.Name" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                                </div>
+                                                <form asp-action="MarkVideoWatched" method="post" class="mt-2">
+                                                    <input type="hidden" name="dayModuleId" value="@day.Id" />
+                                                    <input type="hidden" name="classId" value="@classId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@L["MarkWatched"]</button>
+                                                </form>
+                                            }
+
+                                            @if (day.TaskSubmissionEnabled)
+                                            {
+                                                <div class="task-upload-zone">
+                                                    <h6>@L["UploadTask"]</h6>
+                                                    <p class="form-text mb-2">@L["UploadTaskHint"]</p>
+                                                    <form asp-action="SubmitTask" method="post" enctype="multipart/form-data">
+                                                        <input type="hidden" name="ClassId" value="@classId" />
+                                                        <input type="hidden" name="WeekId" value="@week.Id" />
+                                                        <input type="hidden" name="DayModuleId" value="@day.Id" />
+                                                        <div class="mb-2">
+                                                            <input type="file" name="PdfFiles" class="form-control" accept=".pdf,application/pdf" multiple required />
+                                                        </div>
+                                                        <button type="submit" class="btn btn-primary btn-sm">@L["Submit"]</button>
+                                                    </form>
+                                                    @if (latestSubmission is not null && latestSubmission.Files.Any())
+                                                    {
+                                                        var submissionLate = TaskDeadlineHelper.IsLateSubmission(day, latestSubmission.SubmittedAtUtc);
+                                                        <div class="submitted-files @(submissionLate ? "is-late-submission" : "")">
+                                                            @if (submissionLate)
+                                                            {
+                                                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                                    <span class="late-badge">@L["LateSubmissionShort"]</span>
+                                                                </div>
+                                                                <p class="late-submission-note mb-2">@L["LateSubmission"]</p>
+                                                            }
+                                                            <strong>@L["LastUploads"]</strong>
+                                                            <ul class="list-unstyled mb-0 mt-1">
+                                                                @foreach (var f in latestSubmission.Files)
+                                                                {
+                                                                    <li><a href="@f.FilePath" target="_blank" rel="noopener">@f.FileName</a></li>
+                                                                }
+                                                            </ul>
+                                                            @if (latestSubmission.Grade is not null)
+                                                            {
+                                                                <p class="mb-0 mt-2">
+                                                                    <span class="grade-pill done">@L["Score"]: @latestSubmission.Grade.Score/100</span>
+                                                                    @if (!string.IsNullOrWhiteSpace(latestSubmission.Grade.Feedback))
+                                                                    {
+                                                                        <span class="text-secondary ms-2">@latestSubmission.Grade.Feedback</span>
+                                                                    }
+                                                                </p>
+                                                            }
+                                                            else
+                                                            {
+                                                                <p class="mb-0 mt-2"><span class="grade-pill">@L["WaitingGrade"]</span></p>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <p class="text-secondary small mt-3 mb-0">@L["TaskClosedMsg"]</p>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

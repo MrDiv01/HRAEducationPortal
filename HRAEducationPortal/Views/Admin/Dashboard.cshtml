@@ -1,0 +1,94 @@
+@{
+
+    ViewData["Title"] = L["AdminPortal"];
+
+    var teacherCount = (int)ViewBag.TeacherCount;
+
+    var studentCount = (int)ViewBag.StudentCount;
+
+    var classCount = (int)ViewBag.ClassCount;
+
+}
+
+
+
+<section id="section-overview" class="student-section">
+
+    <h1 class="student-section-title">@L["AdminPanel"]</h1>
+
+    <div class="row g-3">
+
+        <div class="col-12 col-md-4">
+
+            <a asp-action="Teachers" class="text-decoration-none">
+
+                <div class="student-stat-card portal-stat-link">
+
+                    <div class="text-secondary small">@L["Teachers"]</div>
+
+                    <div class="fs-3 fw-bold">@teacherCount</div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <div class="col-12 col-md-4">
+
+            <a asp-action="Students" class="text-decoration-none">
+
+                <div class="student-stat-card portal-stat-link">
+
+                    <div class="text-secondary small">@L["Students"]</div>
+
+                    <div class="fs-3 fw-bold">@studentCount</div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <div class="col-12 col-md-4">
+
+            <a asp-action="Classes" class="text-decoration-none">
+
+                <div class="student-stat-card portal-stat-link">
+
+                    <div class="text-secondary small">@L["Classes"]</div>
+
+                    <div class="fs-3 fw-bold">@classCount</div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<section id="section-actions" class="student-section">
+
+    <h2 class="student-section-title">@L["Operations"]</h2>
+
+    <div class="portal-action-grid">
+
+        <a class="portal-action-card" asp-action="CreateTeacher">@L["NewTeacher"]</a>
+
+        <a class="portal-action-card" asp-action="CreateStudent">@L["NewStudent"]</a>
+
+        <a class="portal-action-card" asp-action="CreateClass">@L["NewClass"]</a>
+
+        <a class="portal-action-card" asp-action="AssignStudent">@L["AssignStudentTitle"]</a>
+
+        <a class="portal-action-card" asp-action="Classes">@L["AllClasses"]</a>
+
+    </div>
+
+</section>
+

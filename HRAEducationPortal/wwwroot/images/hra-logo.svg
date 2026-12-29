@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 50" role="img" aria-label="High result academy">
+  <g fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="square">
+    <path d="M8 10v30M8 10h10M8 40h10"/>
+    <path d="M50 10v30M40 10h10M40 40h10"/>
+  </g>
+  <rect x="22" y="23" width="14" height="4" rx="1" fill="#22d3ee"/>
+  <text x="58" y="22" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#0f1f3a">High result</text>
+  <text x="58" y="40" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" font-weight="300" fill="#0f1f3a">academy</text>
+</svg>

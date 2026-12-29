@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HRAEducationPortal</title>
+    <link rel="icon" href="~/images/newlogo.png" type="image/png" asp-append-version="true" />
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/HRAEducationPortal.styles.css" asp-append-version="true" />
+</head>
+<body class="portal-page">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg portal-navbar navbar-light py-2">
+            <div class="container portal-topbar-inner">
+                <div class="portal-brand-wrap">
+                    <partial name="_PortalBrand" />
+                </div>
+                <div class="portal-topbar-actions d-flex align-items-center gap-2 gap-sm-3 ms-auto">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="badge text-bg-light">@User.Identity!.Name</span>
+                        <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Logout">@L["Logout"]</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container page-shell">
+        <main role="main" class="pb-3">
+            @if (TempData["Message"] is string message)
+            {
+                <div class="alert alert-success mt-3">@message</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer text-muted">
+        <div class="container">
+            &copy; 2026 - @L["FooterCopyright"]
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

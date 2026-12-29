@@ -1,0 +1,31 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = L["UnifiedLogin"];
+    Layout = "_Layout";
+}
+
+<div class="row justify-content-center login-shell">
+    <div class="col-12 col-sm-10 col-lg-5">
+        <div class="text-center mb-4">
+            <img src="~/images/newlogo.png" alt="High result academy" class="login-logo" asp-append-version="true" />
+        </div>
+        <div class="glass-card">
+            <h2 class="mb-2">@L["UnifiedLogin"]</h2>
+            <p class="text-secondary">@L["UnifiedLoginHint"]</p>
+            <form asp-action="Login" method="post" class="mt-4">
+                <div asp-validation-summary="All" class="text-warning mb-2"></div>
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label">@L["Username"]</label>
+                    <input asp-for="Username" class="form-control" placeholder="username" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">@L["Password"]</label>
+                    <input asp-for="Password" type="password" class="form-control" />
+                </div>
+                <button class="btn btn-primary w-100">@L["SignIn"]</button>
+            </form>
+            <hr />
+            <small class="text-secondary">@L["DemoLoginHint"]</small>
+        </div>
+    </div>
+</div>

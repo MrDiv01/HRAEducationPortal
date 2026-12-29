@@ -1,0 +1,46 @@
+@model ManageStudentWeekAccessViewModel
+@{
+    ViewData["Title"] = L["ManageTermAccess"];
+}
+
+<section class="student-section">
+    <a class="btn btn-sm btn-outline-light mb-2" asp-action="ClassDetails" asp-route-id="@Model.ClassId">← @L["BackToClasses"]</a>
+    <h1 class="student-section-title">@L["ManageTermAccess"]</h1>
+    <p class="text-secondary mb-3">
+        @Model.StudentName · @Model.ClassName
+    </p>
+    <p class="text-secondary small mb-3">@L["ManageTermAccessHint"]</p>
+
+    <div class="student-stat-card portal-form-card">
+        @if (!Model.Weeks.Any())
+        {
+            <p class="text-secondary mb-0">@L["NoWeeksYet"]</p>
+        }
+        else
+        {
+            <form asp-action="ManageStudentWeekAccess" method="post">
+                <input type="hidden" asp-for="ClassId" />
+                <input type="hidden" asp-for="StudentId" />
+
+                <ul class="list-unstyled mb-3">
+                    @foreach (var week in Model.Weeks)
+                    {
+                        <li class="mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="SelectedWeekPlanIds" value="@week.WeekPlanId" id="week-@week.WeekPlanId"
+                                       @(week.IsGranted ? "checked" : null) />
+                                <label class="form-check-label" for="week-@week.WeekPlanId">
+                                    <span class="fw-semibold">@week.Name</span>
+                                    <span class="text-secondary small"> — @week.DayModuleCount @L["Days"]</span>
+                                </label>
+                            </div>
+                        </li>
+                    }
+                </ul>
+
+                <button type="submit" class="btn btn-primary">@L["SaveTermAccess"]</button>
+                <a class="btn btn-outline-light ms-2" asp-action="ClassDetails" asp-route-id="@Model.ClassId">@L["Back"]</a>
+            </form>
+        }
+    </div>
+</section>

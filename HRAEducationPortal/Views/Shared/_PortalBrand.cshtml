@@ -1,0 +1,7 @@
+@{
+    var brandController = ViewData["BrandController"] as string ?? "Portal";
+    var brandAction = ViewData["BrandAction"] as string ?? "Index";
+}
+<a class="navbar-brand portal-brand mb-0" asp-controller="@brandController" asp-action="@brandAction">
+    <img src="~/images/newlogo.png" alt="High result academy" class="portal-brand-logo" asp-append-version="true" />
+</a>

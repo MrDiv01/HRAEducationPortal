@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Logout" xml:space="preserve"><value>Logout</value></data>
+  <data name="Login" xml:space="preserve"><value>Login</value></data>
+  <data name="UnifiedLogin" xml:space="preserve"><value>Unified login</value></data>
+  <data name="UnifiedLoginHint" xml:space="preserve"><value>Admin, Teacher and Student use the same login page.</value></data>
+  <data name="Username" xml:space="preserve"><value>Username</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="AccessDeniedMessage" xml:space="preserve"><value>You do not have permission to view this page.</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="NewPasswordHint" xml:space="preserve"><value>Leave empty to keep current password</value></data>
+  <data name="Days" xml:space="preserve"><value>days</value></data>
+  <data name="Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Operations" xml:space="preserve"><value>Operations</value></data>
+  <data name="Teachers" xml:space="preserve"><value>Teachers</value></data>
+  <data name="Students" xml:space="preserve"><value>Students</value></data>
+  <data name="Classes" xml:space="preserve"><value>Classes</value></data>
+  <data name="Lessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Progress" xml:space="preserve"><value>Progress</value></data>
+  <data name="LastWatched" xml:space="preserve"><value>Recently watched</value></data>
+  <data name="Grades" xml:space="preserve"><value>Grades</value></data>
+  <data name="MyGroups" xml:space="preserve"><value>My groups</value></data>
+  <data name="MyGroupsHint" xml:space="preserve"><value>Select a group to view its lessons.</value></data>
+  <data name="ViewGroupLessons" xml:space="preserve"><value>View lessons</value></data>
+  <data name="BackToGroups" xml:space="preserve"><value>Back to groups</value></data>
+  <data name="CreateManage" xml:space="preserve"><value>Create / Manage</value></data>
+  <data name="AdminPortal" xml:space="preserve"><value>Admin portal</value></data>
+  <data name="TeacherPortal" xml:space="preserve"><value>Teacher portal</value></data>
+  <data name="StudentPortal" xml:space="preserve"><value>Student portal</value></data>
+  <data name="HraAdmin" xml:space="preserve"><value>HRA Admin</value></data>
+  <data name="HraTeacher" xml:space="preserve"><value>HRA Teacher</value></data>
+  <data name="HraStudent" xml:space="preserve"><value>HRA Student</value></data>
+  <data name="AdminPanel" xml:space="preserve"><value>Admin panel</value></data>
+  <data name="NewTeacher" xml:space="preserve"><value>+ New teacher</value></data>
+  <data name="NewStudent" xml:space="preserve"><value>+ New student</value></data>
+  <data name="NewClass" xml:space="preserve"><value>+ New class</value></data>
+  <data name="AssignStudent" xml:space="preserve"><value>Assign student</value></data>
+  <data name="AllClasses" xml:space="preserve"><value>All classes</value></data>
+  <data name="CreateTeacher" xml:space="preserve"><value>Create teacher</value></data>
+  <data name="CreateStudent" xml:space="preserve"><value>Create student</value></data>
+  <data name="CreateClass" xml:space="preserve"><value>Create class</value></data>
+  <data name="EditTeacher" xml:space="preserve"><value>Edit teacher</value></data>
+  <data name="EditStudent" xml:space="preserve"><value>Edit student</value></data>
+  <data name="EditClass" xml:space="preserve"><value>Edit class</value></data>
+  <data name="ClassName" xml:space="preserve"><value>Class name</value></data>
+  <data name="SelectTeacher" xml:space="preserve"><value>Select teacher</value></data>
+  <data name="SelectClass" xml:space="preserve"><value>Select class</value></data>
+  <data name="SelectStudent" xml:space="preserve"><value>Select student</value></data>
+  <data name="SelectWeek" xml:space="preserve"><value>Select week</value></data>
+  <data name="SelectDayModule" xml:space="preserve"><value>Select day module</value></data>
+  <data name="StudentCountCol" xml:space="preserve"><value>Students</value></data>
+  <data name="NoTeachers" xml:space="preserve"><value>No teachers yet.</value></data>
+  <data name="NoStudents" xml:space="preserve"><value>No students yet.</value></data>
+  <data name="NoClasses" xml:space="preserve"><value>No classes yet.</value></data>
+  <data name="StudentsInClass" xml:space="preserve"><value>Students in class</value></data>
+  <data name="RemoveFromClass" xml:space="preserve"><value>Remove</value></data>
+  <data name="AddToClass" xml:space="preserve"><value>+ Add</value></data>
+  <data name="NoStudentsInClass" xml:space="preserve"><value>No students assigned.</value></data>
+  <data name="AssignStudentTitle" xml:space="preserve"><value>Add student to class</value></data>
+  <data name="ConfirmDeleteTeacher" xml:space="preserve"><value>Delete this teacher?</value></data>
+  <data name="ConfirmDeleteStudent" xml:space="preserve"><value>Delete this student and all their submissions?</value></data>
+  <data name="ConfirmDeleteClass" xml:space="preserve"><value>Delete this class and all weeks, lessons and tasks?</value></data>
+  <data name="ConfirmRemoveEnrollment" xml:space="preserve"><value>Remove student from class?</value></data>
+  <data name="CreateWeek" xml:space="preserve"><value>+ Create week</value></data>
+  <data name="CreateDayModule" xml:space="preserve"><value>+ Create day/module</value></data>
+  <data name="EnableTaskSlot" xml:space="preserve"><value>Enable task slot</value></data>
+  <data name="OpenTaskSlot" xml:space="preserve"><value>Open task slot</value></data>
+  <data name="TaskDeadlineType" xml:space="preserve"><value>Task type</value></data>
+  <data name="TaskNoDeadline" xml:space="preserve"><value>No deadline</value></data>
+  <data name="TaskWithDeadline" xml:space="preserve"><value>With deadline</value></data>
+  <data name="TaskDeadline" xml:space="preserve"><value>Deadline</value></data>
+  <data name="LateSubmission" xml:space="preserve"><value>Submitted after the deadline.</value></data>
+  <data name="LateSubmissionShort" xml:space="preserve"><value>Late</value></data>
+  <data name="Msg_DeadlineRequired" xml:space="preserve"><value>Please set a deadline date and time.</value></data>
+  <data name="MyClasses" xml:space="preserve"><value>My classes</value></data>
+  <data name="AllSubmissions" xml:space="preserve"><value>All submissions</value></data>
+  <data name="StudentTasks" xml:space="preserve"><value>Student tasks</value></data>
+  <data name="NoSubmissionsYet" xml:space="preserve"><value>No submissions yet.</value></data>
+  <data name="NoSubmissions" xml:space="preserve"><value>No submissions.</value></data>
+  <data name="SaveGrade" xml:space="preserve"><value>Save grade</value></data>
+  <data name="GiveGrade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Score" xml:space="preserve"><value>Score</value></data>
+  <data name="LessonsHint" xml:space="preserve"><value>Click a week to expand days. Click a day to see module, video and task upload.</value></data>
+  <data name="LessonsHintTeacher" xml:space="preserve"><value>Click a week to expand days. Click a day to manage module, video, tasks and grading.</value></data>
+  <data name="NoLessonsYet" xml:space="preserve"><value>No lessons published or you are not assigned to a group.</value></data>
+  <data name="NoWeeksYet" xml:space="preserve"><value>No weeks yet.</value></data>
+  <data name="NoDaysInWeek" xml:space="preserve"><value>No days in this week.</value></data>
+  <data name="CreateFirstWeek" xml:space="preserve"><value>Create first week</value></data>
+  <data name="ModulePdf" xml:space="preserve"><value>Module PDF</value></data>
+  <data name="OpenModulePdf" xml:space="preserve"><value>Open module PDF</value></data>
+  <data name="TaskOpen" xml:space="preserve"><value>Task open</value></data>
+  <data name="TaskClosed" xml:space="preserve"><value>Task closed</value></data>
+  <data name="UploadTask" xml:space="preserve"><value>Upload task PDF</value></data>
+  <data name="UploadTaskHint" xml:space="preserve"><value>Select one or more PDF files for this day's task.</value></data>
+  <data name="Submit" xml:space="preserve"><value>Submit</value></data>
+  <data name="MarkWatched" xml:space="preserve"><value>Mark watched</value></data>
+  <data name="VideoWatched" xml:space="preserve"><value>Video watched</value></data>
+  <data name="PdfsUploaded" xml:space="preserve"><value>PDFs uploaded</value></data>
+  <data name="LastUploads" xml:space="preserve"><value>Last uploads:</value></data>
+  <data name="YourGrades" xml:space="preserve"><value>Your grades</value></data>
+  <data name="GradesOverviewHint" xml:space="preserve"><value>Select a group to see detailed grades. Overall average includes all graded tasks.</value></data>
+  <data name="OverallAverageGrade" xml:space="preserve"><value>Overall average</value></data>
+  <data name="GroupAverageGrade" xml:space="preserve"><value>Group average</value></data>
+  <data name="GradedTasksCount" xml:space="preserve"><value>Graded tasks</value></data>
+  <data name="ViewGroupGrades" xml:space="preserve"><value>View grades</value></data>
+  <data name="BackToGrades" xml:space="preserve"><value>Back to grades</value></data>
+  <data name="NoGradeYet" xml:space="preserve"><value>No grades yet.</value></data>
+  <data name="ProgressGraded" xml:space="preserve"><value>of tasks graded</value></data>
+  <data name="TotalSubmissions" xml:space="preserve"><value>Total submissions:</value></data>
+  <data name="WaitingGrade" xml:space="preserve"><value>Waiting for grade</value></data>
+  <data name="Graded" xml:space="preserve"><value>Graded</value></data>
+  <data name="Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="TaskClosedMsg" xml:space="preserve"><value>Task closed — teacher has not opened upload for this day.</value></data>
+  <data name="SubmissionsCount" xml:space="preserve"><value>submissions</value></data>
+  <data name="NewWeek" xml:space="preserve"><value>New week</value></data>
+  <data name="DayModuleCreate" xml:space="preserve"><value>Day + module</value></data>
+  <data name="EditDayModule" xml:space="preserve"><value>Edit day / module</value></data>
+  <data name="CurrentModulePdf" xml:space="preserve"><value>Current module PDF</value></data>
+  <data name="ReplaceModulePdf" xml:space="preserve"><value>Replace module PDF</value></data>
+  <data name="ReplaceModulePdfHint" xml:space="preserve"><value>Leave empty to keep the current PDF.</value></data>
+  <data name="UpdateVideoLink" xml:space="preserve"><value>Video link</value></data>
+  <data name="UpdateVideoLinkHint" xml:space="preserve"><value>Clear the field to remove the video.</value></data>
+  <data name="Msg_DayUpdated" xml:space="preserve"><value>Day/module updated successfully.</value></data>
+  <data name="DayName" xml:space="preserve"><value>Day name</value></data>
+  <data name="YouTubeEmbed" xml:space="preserve"><value>YouTube embed link</value></data>
+  <data name="Activate" xml:space="preserve"><value>Activate</value></data>
+  <data name="Msg_TeacherCreated" xml:space="preserve"><value>Teacher created successfully.</value></data>
+  <data name="Msg_StudentCreated" xml:space="preserve"><value>Student created successfully.</value></data>
+  <data name="Msg_ClassCreated" xml:space="preserve"><value>Class created successfully.</value></data>
+  <data name="Msg_ClassUpdated" xml:space="preserve"><value>Class updated.</value></data>
+  <data name="Msg_ClassDeleted" xml:space="preserve"><value>Class and related data deleted.</value></data>
+  <data name="Msg_TeacherUpdated" xml:space="preserve"><value>Teacher updated.</value></data>
+  <data name="Msg_StudentUpdated" xml:space="preserve"><value>Student updated.</value></data>
+  <data name="Msg_TeacherDeleted" xml:space="preserve"><value>Teacher deleted.</value></data>
+  <data name="Msg_StudentDeleted" xml:space="preserve"><value>Student deleted.</value></data>
+  <data name="Msg_StudentAssigned" xml:space="preserve"><value>Student added to class.</value></data>
+  <data name="Msg_StudentRemoved" xml:space="preserve"><value>Student removed from class.</value></data>
+  <data name="Msg_WeekCreated" xml:space="preserve"><value>Week created successfully.</value></data>
+  <data name="Msg_DayCreated" xml:space="preserve"><value>Day/module created successfully.</value></data>
+  <data name="Msg_TaskSlotEnabled" xml:space="preserve"><value>Task slot enabled.</value></data>
+  <data name="Msg_GradeSaved" xml:space="preserve"><value>Grade saved.</value></data>
+  <data name="Msg_TaskUploaded" xml:space="preserve"><value>Task PDF files uploaded successfully.</value></data>
+  <data name="Msg_InvalidLogin" xml:space="preserve"><value>Invalid username or password.</value></data>
+  <data name="Msg_TeacherHasClasses" xml:space="preserve"><value>This teacher has classes or weeks. Remove or reassign them first.</value></data>
+  <data name="Grading" xml:space="preserve"><value>Grading</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="DemoLoginHint" xml:space="preserve"><value>Demo: admin / Admin123! — create teachers and students in the Admin panel.</value></data>
+  <data name="Msg_GradeInvalid" xml:space="preserve"><value>Grade data is invalid.</value></data>
+  <data name="Msg_SubmissionNotFound" xml:space="preserve"><value>Submission not found.</value></data>
+  <data name="Msg_NoSubmissionPermission" xml:space="preserve"><value>You are not allowed to grade this submission.</value></data>
+  <data name="Msg_InvalidData" xml:space="preserve"><value>Data is not valid.</value></data>
+  <data name="Msg_ClassNotYours" xml:space="preserve"><value>This class is not assigned to you.</value></data>
+  <data name="Msg_TaskSlotNotFound" xml:space="preserve"><value>No open task slot for upload.</value></data>
+  <data name="Msg_AtLeastOnePdf" xml:space="preserve"><value>Add at least one PDF file.</value></data>
+  <data name="Msg_PdfOnly" xml:space="preserve"><value>Only PDF files can be uploaded.</value></data>
+  <data name="Msg_DayModuleNotFound" xml:space="preserve"><value>Day module not found.</value></data>
+  <data name="Msg_UsernameExists" xml:space="preserve"><value>This username already exists.</value></data>
+  <data name="NoWatchedYet" xml:space="preserve"><value>No videos watched yet.</value></data>
+  <data name="TeacherMyClassesHint" xml:space="preserve"><value>Select a class to view weeks, days, submissions and grade tasks.</value></data>
+  <data name="ViewClassLessons" xml:space="preserve"><value>View lessons</value></data>
+  <data name="ViewClassStudents" xml:space="preserve"><value>View students</value></data>
+  <data name="BackToClasses" xml:space="preserve"><value>Back to classes</value></data>
+  <data name="CreateManageHint" xml:space="preserve"><value>Create weeks, day modules, or enable task upload slots.</value></data>
+  <data name="TeacherGradingHint" xml:space="preserve"><value>Overall average across all your classes. Open a class for group average and per-student grades.</value></data>
+  <data name="ViewGroupGrading" xml:space="preserve"><value>View grading</value></data>
+  <data name="BackToGrading" xml:space="preserve"><value>Back to grading</value></data>
+  <data name="ReturnToPortal" xml:space="preserve"><value>Back to portal</value></data>
+  <data name="FooterCopyright" xml:space="preserve"><value>HRA Education Portal</value></data>
+  <data name="ManageTermAccess" xml:space="preserve"><value>Term / week access</value></data>
+  <data name="ManageTermAccessHint" xml:space="preserve"><value>Grant access by term (week plan). The student can open videos and tasks only for selected terms — e.g. Term 1 now, Term 2 later.</value></data>
+  <data name="SaveTermAccess" xml:space="preserve"><value>Save access</value></data>
+  <data name="Msg_WeekAccessUpdated" xml:space="preserve"><value>Lesson access updated for this student.</value></data>
+  <data name="NoLessonAccessYet" xml:space="preserve"><value>No terms are unlocked for you yet. Contact your administrator.</value></data>
+  <data name="Msg_LessonAccessDenied" xml:space="preserve"><value>You do not have access to this term yet.</value></data>
+</root>

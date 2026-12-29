@@ -1,0 +1,46 @@
+@model EditUserViewModel
+
+@{
+
+    ViewData["Title"] = L["EditTeacher"];
+
+}
+
+
+
+<section class="student-section">
+
+    <h1 class="student-section-title">@L["EditTeacher"]</h1>
+
+    <div class="student-stat-card portal-form-card">
+
+        <form asp-action="EditTeacher" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="All" class="text-warning mb-2"></div>
+
+            <div class="mb-2"><label asp-for="FullName" class="form-label">@L["FullName"]</label><input asp-for="FullName" class="form-control" /></div>
+
+            <div class="mb-2"><label asp-for="Username" class="form-label">@L["Username"]</label><input asp-for="Username" class="form-control" /></div>
+
+            <div class="mb-2"><label asp-for="Email" class="form-label">@L["Email"]</label><input asp-for="Email" class="form-control" type="email" /></div>
+
+            <div class="mb-2">
+
+                <label asp-for="NewPassword" class="form-label">@L["NewPassword"]</label>
+
+                <input asp-for="NewPassword" class="form-control" type="password" placeholder="@L["NewPasswordHint"]" />
+
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-2">@L["Save"]</button>
+
+            <a class="btn btn-outline-light mt-2 ms-2" asp-action="Teachers">@L["Back"]</a>
+
+        </form>
+
+    </div>
+
+</section>
+

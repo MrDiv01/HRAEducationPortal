@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = L["Grading"];
+    var overallAverage = ViewBag.OverallAverage as double?;
+    var classSummaries = (List<StudentGroupGradeSummary>)ViewBag.ClassSummaries;
+}
+
+<section class="student-section">
+    <h1 class="student-section-title">@L["Grading"]</h1>
+    <p class="text-secondary mb-3">@L["TeacherGradingHint"]</p>
+
+    <div class="student-stat-card grades-overview-card mb-4">
+        <div class="text-secondary small mb-1">@L["OverallAverageGrade"]</div>
+        @if (overallAverage is null)
+        {
+            <div class="fs-2 fw-bold">—</div>
+            <p class="text-secondary small mb-0">@L["NoGradeYet"]</p>
+        }
+        else
+        {
+            <div class="fs-2 fw-bold text-success">@overallAverage / 100</div>
+        }
+    </div>
+
+    @if (!classSummaries.Any())
+    {
+        <div class="student-stat-card">
+            <p class="text-secondary mb-0">@L["NoClasses"]</p>
+        </div>
+    }
+    else
+    {
+        <h2 class="h5 mb-3">@L["MyClasses"]</h2>
+        <div class="portal-action-grid">
+            @foreach (var g in classSummaries)
+            {
+                <a class="portal-action-card" asp-action="GroupGrading" asp-route-id="@g.ClassId">
+                    <div class="fw-semibold">@g.ClassName</div>
+                    @if (g.AverageScore is null)
+                    {
+                        <div class="small text-secondary mt-2">@L["NoGradeYet"]</div>
+                    }
+                    else
+                    {
+                        <div class="grades-card-avg mt-2">@g.AverageScore / 100</div>
+                    }
+                    <div class="small text-secondary">@L["GradedTasksCount"]: @g.GradedCount · @L["Pending"]: @g.PendingCount</div>
+                    <div class="small text-secondary mt-2">@L["ViewGroupGrading"] →</div>
+                </a>
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,54 @@
+@model CreateWeekViewModel
+
+@{
+
+    ViewData["Title"] = L["NewWeek"];
+
+    var classes = (List<ClassRoom>)ViewBag.Classes;
+
+}
+
+
+
+<section class="student-section">
+
+    <h1 class="student-section-title">@L["NewWeek"]</h1>
+
+    <div class="student-stat-card portal-form-card">
+
+        <form asp-action="CreateWeek" method="post">
+
+            <div asp-validation-summary="All" class="text-warning mb-2"></div>
+
+            <div class="mb-2">
+
+                <label asp-for="ClassId" class="form-label">@L["Classes"]</label>
+
+                <select asp-for="ClassId" class="form-select">
+
+                    <option value="">@L["SelectClass"]</option>
+
+                    @foreach (var c in classes)
+
+                    {
+
+                        <option value="@c.Id">@c.Name</option>
+
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="mb-2"><label asp-for="WeekName" class="form-label">@L["NewWeek"]</label><input asp-for="WeekName" class="form-control" placeholder="Week 1" /></div>
+
+            <button class="btn btn-primary mt-2">@L["Create"]</button>
+
+            <a class="btn btn-outline-light mt-2 ms-2" asp-action="CreateManage">@L["Back"]</a>
+
+        </form>
+
+    </div>
+
+</section>
+

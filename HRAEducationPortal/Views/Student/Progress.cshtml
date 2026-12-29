@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = L["Progress"];
+    var submissions = (IEnumerable<StudentTaskSubmission>)ViewBag.MySubmissions;
+    var progressPercent = (int)ViewBag.ProgressPercent;
+}
+
+<section class="student-section">
+    <h1 class="student-section-title">@L["Progress"]</h1>
+    <div class="student-stat-card">
+        <div class="mb-2">@progressPercent% @L["ProgressGraded"]</div>
+        <div class="progress" style="height: 1.25rem;">
+            <div class="progress-bar" role="progressbar" style="width: @(progressPercent)%">@progressPercent%</div>
+        </div>
+        <p class="text-secondary small mt-2 mb-0">@L["TotalSubmissions"] @submissions.Count()</p>
+    </div>
+</section>

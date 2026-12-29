@@ -1,0 +1,46 @@
+@model List<StudentWatchedVideoItem>
+@{
+    ViewData["Title"] = L["LastWatched"];
+}
+
+<section class="student-section">
+    <h1 class="student-section-title">@L["LastWatched"]</h1>
+
+    @if (!Model.Any())
+    {
+        <div class="student-stat-card">
+            <p class="text-secondary mb-0">@L["NoWatchedYet"]</p>
+        </div>
+    }
+    else
+    {
+        <div class="watched-grid">
+            @foreach (var item in Model)
+            {
+                <a class="watched-card" href="@(Url.Action("GroupLessons", "Student", new { id = item.ClassId }) + $"#day-{item.DayModuleId}")">
+                    @if (!string.IsNullOrWhiteSpace(item.VideoEmbedUrl))
+                    {
+                        <div class="watched-mini-video ratio ratio-16x9">
+                            <iframe src="@item.VideoEmbedUrl" title="@item.DayName" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>
+                        </div>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(item.ThumbnailUrl))
+                    {
+                        <div class="watched-mini-thumb">
+                            <img src="@item.ThumbnailUrl" alt="@item.DayName" loading="lazy" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="watched-mini-placeholder">▶</div>
+                    }
+                    <div class="watched-card-body">
+                        <div class="watched-card-title">@item.DayName</div>
+                        <span class="watched-group-badge">@item.ClassName</span>
+                        <div class="watched-card-time text-secondary small">@item.WatchedAtUtc.ToLocalTime().ToString("g")</div>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</section>

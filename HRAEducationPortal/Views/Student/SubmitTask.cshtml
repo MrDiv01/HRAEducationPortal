@@ -1,0 +1,106 @@
+@model SubmitTaskViewModel
+
+@{
+
+    ViewData["Title"] = L["UploadTask"];
+
+    var weeks = (List<WeekPlan>)ViewBag.Weeks;
+
+}
+
+
+
+<section class="student-section">
+
+    <h1 class="student-section-title">@L["UploadTask"]</h1>
+
+
+
+    <div class="student-stat-card portal-form-card">
+
+        <form asp-action="SubmitTask" method="post" enctype="multipart/form-data">
+
+            <div asp-validation-summary="All" class="text-warning mb-2"></div>
+
+            <div class="mb-2">
+
+                <label asp-for="ClassId" class="form-label">@L["Classes"]</label>
+
+                <select asp-for="ClassId" class="form-select">
+
+                    <option value="">@L["SelectClass"]</option>
+
+                    @foreach (var w in weeks.GroupBy(x => x.ClassRoom?.Name))
+
+                    {
+
+                        <option value="@w.First().ClassId">@w.Key</option>
+
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="mb-2">
+
+                <label asp-for="WeekId" class="form-label">@L["SelectWeek"]</label>
+
+                <select asp-for="WeekId" class="form-select">
+
+                    <option value="">@L["SelectWeek"]</option>
+
+                    @foreach (var w in weeks)
+
+                    {
+
+                        <option value="@w.Id">@w.Name</option>
+
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="mb-2">
+
+                <label asp-for="DayModuleId" class="form-label">@L["SelectDayModule"]</label>
+
+                <select asp-for="DayModuleId" class="form-select">
+
+                    <option value="">@L["SelectDayModule"]</option>
+
+                    @foreach (var w in weeks)
+
+                    {
+
+                        foreach (var d in w.DayModules.Where(x => x.TaskSubmissionEnabled))
+
+                        {
+
+                            <option value="@d.Id">@w.Name - @d.Name</option>
+
+                        }
+
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="mb-2">
+
+                <label asp-for="PdfFiles" class="form-label">@L["UploadTask"]</label>
+
+                <input asp-for="PdfFiles" class="form-control" type="file" accept=".pdf,application/pdf" multiple />
+
+            </div>
+
+            <button class="btn btn-primary mt-2">@L["Submit"]</button>
+
+        </form>
+
+    </div>
+
+</section>
+

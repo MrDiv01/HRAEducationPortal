@@ -1,0 +1,79 @@
+@{
+    var activeNav = ViewBag.ActiveNav as string ?? "groups";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @L["StudentPortal"]</title>
+    <link rel="icon" href="~/images/newlogo.png type="image/png" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/student-portal.css" asp-append-version="true" />
+</head>
+<body class="student-body">
+    <header class="site-header student-topbar">
+        <nav class="navbar portal-navbar navbar-light py-2">
+            <div class="container-fluid portal-topbar-inner px-3">
+                <button class="btn btn-outline-light btn-sm d-lg-none portal-menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#portalSidebar" aria-controls="portalSidebar" aria-label="@L["Menu"]">
+                    ☰
+                </button>
+                <div class="portal-brand-wrap">
+                    <partial name="_PortalBrand" view-data='new ViewDataDictionary(ViewData) { { "BrandController", "Student" }, { "BrandAction", "MyGroups" } }' />
+                </div>
+                <div class="portal-topbar-actions d-flex align-items-center gap-2 ms-auto">
+                    <span class="badge text-bg-light text-truncate portal-user-badge">@User.Identity?.Name</span>
+                    <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Logout">@L["Logout"]</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="student-shell">
+        <aside class="student-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="portalSidebar" data-bs-scroll="true">
+            <div class="offcanvas-header d-lg-none">
+                <h5 class="offcanvas-title">@L["Menu"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#portalSidebar"></button>
+            </div>
+            <div class="offcanvas-body p-0">
+                <nav class="student-nav">
+                    <a class="student-nav-link @(activeNav == "groups" ? "active" : "")" asp-controller="Student" asp-action="MyGroups">
+                        <span class="nav-icon">👥</span>
+                        <span>@L["MyGroups"]</span>
+                    </a>
+                    <a class="student-nav-link @(activeNav == "progress" ? "active" : "")" asp-controller="Student" asp-action="Progress">
+                        <span class="nav-icon">📈</span>
+                        <span>@L["Progress"]</span>
+                    </a>
+                    <a class="student-nav-link @(activeNav == "watched" ? "active" : "")" asp-controller="Student" asp-action="LastWatched">
+                        <span class="nav-icon">▶</span>
+                        <span>@L["LastWatched"]</span>
+                    </a>
+                    <a class="student-nav-link @(activeNav == "grades" ? "active" : "")" asp-controller="Student" asp-action="Grades">
+                        <span class="nav-icon">✓</span>
+                        <span>@L["Grades"]</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="student-main">
+            @if (TempData["Message"] is string message)
+            {
+                <div class="alert alert-success student-alert">@message</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger student-alert">@error</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/role-portal.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

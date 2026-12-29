@@ -1,0 +1,24 @@
+@{
+    var fieldId = ViewData["FieldId"] as string ?? "taskDeadline";
+    var hasDeadline = ViewData["HasDeadline"] as bool? ?? false;
+    var deadlineAt = ViewData["DeadlineAt"] as DateTime?;
+    var deadlineValue = deadlineAt.HasValue
+        ? deadlineAt.Value.ToLocalTime().ToString("yyyy-MM-ddTHH:mm")
+        : "";
+}
+
+<div class="task-deadline-fields" data-task-deadline-root>
+    <label class="form-label">@L["TaskDeadlineType"]</label>
+    <div class="form-check">
+        <input class="form-check-input" type="radio" name="HasDeadline" id="@(fieldId)-no" value="false" checked="@(!hasDeadline ? "checked" : null)" data-deadline-mode="none" />
+        <label class="form-check-label" for="@(fieldId)-no">@L["TaskNoDeadline"]</label>
+    </div>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="radio" name="HasDeadline" id="@(fieldId)-yes" value="true" checked="@(hasDeadline ? "checked" : null)" data-deadline-mode="deadline" />
+        <label class="form-check-label" for="@(fieldId)-yes">@L["TaskWithDeadline"]</label>
+    </div>
+    <div class="mb-2 task-deadline-at-wrap @(hasDeadline ? "" : "d-none")" data-deadline-at-wrap>
+        <label class="form-label" for="@(fieldId)-at">@L["TaskDeadline"]</label>
+        <input type="datetime-local" name="DeadlineAt" id="@(fieldId)-at" class="form-control form-control-sm" value="@deadlineValue" data-deadline-at-input />
+    </div>
+</div>

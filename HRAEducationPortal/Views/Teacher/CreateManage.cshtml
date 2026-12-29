@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = L["CreateManage"];
+}
+
+<section class="student-section">
+    <h1 class="student-section-title">@L["CreateManage"]</h1>
+    <p class="text-secondary mb-3">@L["CreateManageHint"]</p>
+
+    <div class="portal-action-grid">
+        <a class="portal-action-card" asp-action="CreateWeek">@L["CreateWeek"]</a>
+        <a class="portal-action-card" asp-action="CreateDayModule">@L["CreateDayModule"]</a>
+        <a class="portal-action-card" asp-action="EnableTaskSlot">@L["EnableTaskSlot"]</a>
+    </div>
+</section>

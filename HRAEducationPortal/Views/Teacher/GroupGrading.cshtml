@@ -1,0 +1,60 @@
+@{
+    var classRoom = (ClassRoom)ViewBag.ClassRoom;
+    var classAverage = ViewBag.ClassAverage as double?;
+    var students = (List<TeacherStudentGradeSummary>)ViewBag.StudentSummaries;
+    ViewData["Title"] = $"{classRoom.Name} — {L["Grading"]}";
+}
+
+<section class="student-section">
+    <a class="btn btn-sm btn-outline-light mb-2" asp-action="Grading">← @L["BackToGrading"]</a>
+    <h1 class="student-section-title">@classRoom.Name</h1>
+
+    <div class="student-stat-card grades-overview-card mb-4">
+        <div class="text-secondary small mb-1">@L["GroupAverageGrade"]</div>
+        @if (classAverage is null)
+        {
+            <div class="fs-2 fw-bold">—</div>
+            <p class="text-secondary small mb-0">@L["NoGradeYet"]</p>
+        }
+        else
+        {
+            <div class="fs-2 fw-bold text-success">@classAverage / 100</div>
+        }
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-sm btn-outline-light" asp-action="ClassDetails" asp-route-id="@classRoom.Id">@L["ViewClassLessons"]</a>
+    </div>
+
+    @if (!students.Any())
+    {
+        <div class="student-stat-card">
+            <p class="text-secondary mb-0">@L["NoStudentsInClass"]</p>
+        </div>
+    }
+    else
+    {
+        <h2 class="h5 mb-3">@L["StudentsInClass"]</h2>
+        <ul class="grades-list mb-0">
+            @foreach (var s in students)
+            {
+                <li class="grades-list-item">
+                    <div class="grades-list-main">
+                        <span class="fw-semibold">@s.StudentName</span>
+                        @if (s.AverageScore is null)
+                        {
+                            <span class="grade-pill">@L["NoGradeYet"]</span>
+                        }
+                        else
+                        {
+                            <span class="grade-pill done">@s.AverageScore / 100</span>
+                        }
+                    </div>
+                    <div class="text-secondary small mt-1">
+                        @L["GradedTasksCount"]: @s.GradedCount · @L["Pending"]: @s.PendingCount
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>
